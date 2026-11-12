@@ -9,6 +9,56 @@ const defaultTemplates = [
     id: 'default-laudo-cfp',
     name: 'Laudo psicológico',
     description: 'Estrutura da Resolução CFP nº 06/2019',
+    fields: [
+      ReportTemplateField(
+        id: 'patient-name',
+        label: 'Nome',
+        type: ReportFieldType.text,
+      ),
+      ReportTemplateField(
+        id: 'birth-date',
+        label: 'Data de nascimento',
+        type: ReportFieldType.date,
+      ),
+      ReportTemplateField(
+        id: 'purpose',
+        label: 'Finalidade',
+        type: ReportFieldType.multiline,
+      ),
+      ReportTemplateField(
+        id: 'requester',
+        label: 'Solicitante',
+        type: ReportFieldType.dropdown,
+        options: [
+          'Escola',
+          'Família',
+          'Profissional de saúde',
+          'Demanda espontânea',
+        ],
+      ),
+      ReportTemplateField(
+        id: 'sessions',
+        label: 'Número de sessões',
+        type: ReportFieldType.singleChoice,
+        options: ['1 a 3', '4 a 8', '9 ou mais'],
+      ),
+      ReportTemplateField(
+        id: 'instruments',
+        label: 'Instrumentos utilizados',
+        type: ReportFieldType.multiChoice,
+        options: ['Entrevista', 'Observação', 'Testes psicológicos', 'Escalas'],
+      ),
+      ReportTemplateField(
+        id: 'analysis',
+        label: 'Análise',
+        type: ReportFieldType.multiline,
+      ),
+      ReportTemplateField(
+        id: 'conclusion',
+        label: 'Conclusão',
+        type: ReportFieldType.multiline,
+      ),
+    ],
     content: '''
 LAUDO PSICOLÓGICO
 
@@ -45,6 +95,39 @@ Local, {data}.
     id: 'default-neuropsicologica',
     name: 'Avaliação neuropsicológica',
     description: 'Anamnese, instrumentos, resultados e encaminhamentos',
+    fields: [
+      ReportTemplateField(
+        id: 'patient-name',
+        label: 'Nome',
+        type: ReportFieldType.text,
+      ),
+      ReportTemplateField(
+        id: 'assessment-date',
+        label: 'Data da avaliação',
+        type: ReportFieldType.date,
+      ),
+      ReportTemplateField(
+        id: 'history',
+        label: 'Anamnese',
+        type: ReportFieldType.multiline,
+      ),
+      ReportTemplateField(
+        id: 'instruments',
+        label: 'Instrumentos utilizados',
+        type: ReportFieldType.multiChoice,
+        options: ['NEUPSILIN', 'TEADI', 'WAIS', 'Entrevista clínica'],
+      ),
+      ReportTemplateField(
+        id: 'results',
+        label: 'Resultados',
+        type: ReportFieldType.multiline,
+      ),
+      ReportTemplateField(
+        id: 'conclusion',
+        label: 'Conclusão',
+        type: ReportFieldType.multiline,
+      ),
+    ],
     content: '''
 AVALIAÇÃO NEUROPSICOLÓGICA
 
@@ -85,6 +168,38 @@ Data da avaliação: {data}
     id: 'default-evolucao',
     name: 'Evolução de sessão',
     description: 'Registro de prontuário para cada atendimento',
+    fields: [
+      ReportTemplateField(
+        id: 'patient-name',
+        label: 'Paciente',
+        type: ReportFieldType.text,
+      ),
+      ReportTemplateField(
+        id: 'session-date',
+        label: 'Data da sessão',
+        type: ReportFieldType.date,
+      ),
+      ReportTemplateField(
+        id: 'complaint',
+        label: 'Queixa trazida',
+        type: ReportFieldType.multiline,
+      ),
+      ReportTemplateField(
+        id: 'interventions',
+        label: 'Intervenções realizadas',
+        type: ReportFieldType.multiline,
+      ),
+      ReportTemplateField(
+        id: 'observations',
+        label: 'Observações clínicas',
+        type: ReportFieldType.multiline,
+      ),
+      ReportTemplateField(
+        id: 'referrals',
+        label: 'Encaminhamentos',
+        type: ReportFieldType.multiline,
+      ),
+    ],
     content: '''
 PRONTUÁRIO – REGISTRO DE EVOLUÇÃO
 

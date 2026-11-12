@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../controllers/reports_controller.dart';
 import '../../../data/sample_reports.dart';
+import '../../../models/report_template.dart';
 import '../../formatters.dart';
 import '../../widgets/pipeline_progress.dart';
 import '../../widgets/responsive_list_view.dart';
@@ -19,17 +20,26 @@ class NewReportScreen extends StatefulWidget {
 }
 
 class _NewReportScreenState extends State<NewReportScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _textController = TextEditingController();
+  ReportTemplate? _selectedTemplate;
+  final Map<String, TextEditingController> _fieldControllers = {};
+  final Map<String, dynamic> _fieldValues = {};
 
   @override
   void dispose() {
     _titleController.dispose();
     _textController.dispose();
+    for (final controller in _fieldControllers.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
   void _loadSample(SampleReport sample) {
+    _clearForm();
+    setState(() => _selectedTemplate = null);
     _titleController.text = sample.title;
     _textController.text = sample.text.trim();
   }
@@ -42,9 +52,166 @@ class _NewReportScreenState extends State<NewReportScreen> {
       return;
     }
 
-    _textController.text = template.fill(today: formatDate(DateTime.now()));
+    _clearForm();
+    setState(() => _selectedTemplate = template);
+    if (!template.isForm) {
+      _textController.text = template.fill(today: formatDate(DateTime.now()));
+    }
     if (_titleController.text.trim().isEmpty) {
       _titleController.text = template.name;
+    }
+  }
+
+  void _clearForm() {
+    for (final controller in _fieldControllers.values) {
+      controller.dispose();
+    }
+    _fieldControllers.clear();
+    _fieldValues.clear();
+    _textController.clear();
+  }
+
+  TextEditingController _controllerFor(ReportTemplateField field) {
+    return _fieldControllers.putIfAbsent(field.id, TextEditingController.new);
+  }
+
+  Future<void> _pickDate(ReportTemplateField field) async {
+    final date = await showDatePicker(
+      context: context,
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2200),
+      initialDate: DateTime.now(),
+    );
+    if (date != null) {
+      _controllerFor(field).text = formatDate(date);
+      setState(() {});
+    }
+  }
+
+  String _formText() {
+    final template = _selectedTemplate;
+    if (template == null || !template.isForm) return _textController.text;
+    return [
+      for (final field in template.fields)
+        '${field.label}: ${_valueFor(field)}',
+    ].join('\n');
+  }
+
+  String _valueFor(ReportTemplateField field) {
+    if (field.type == ReportFieldType.text ||
+        field.type == ReportFieldType.multiline ||
+        field.type == ReportFieldType.date) {
+      return _controllerFor(field).text;
+    }
+    final value = _fieldValues[field.id];
+    return value is List<String> ? value.join(', ') : value?.toString() ?? '';
+  }
+
+  Widget _buildTemplateField(ReportTemplateField field) {
+    final decoration = InputDecoration(labelText: field.label);
+    final validator = field.required
+        ? (String? value) =>
+              value == null || value.trim().isEmpty ? 'Campo obrigatório' : null
+        : null;
+    switch (field.type) {
+      case ReportFieldType.text:
+        return TextFormField(
+          controller: _controllerFor(field),
+          onChanged: (_) => setState(() {}),
+          validator: validator,
+          decoration: decoration,
+        );
+      case ReportFieldType.multiline:
+        return TextFormField(
+          controller: _controllerFor(field),
+          onChanged: (_) => setState(() {}),
+          validator: validator,
+          minLines: 3,
+          maxLines: 6,
+          decoration: decoration,
+        );
+      case ReportFieldType.date:
+        return TextFormField(
+          controller: _controllerFor(field),
+          readOnly: true,
+          validator: validator,
+          onTap: () => _pickDate(field),
+          decoration: decoration.copyWith(
+            suffixIcon: const Icon(Icons.calendar_today_outlined),
+          ),
+        );
+      case ReportFieldType.dropdown:
+        return DropdownButtonFormField<String>(
+          initialValue: _fieldValues[field.id] as String?,
+          validator: field.required
+              ? (value) => value == null ? 'Campo obrigatório' : null
+              : null,
+          decoration: decoration,
+          items: [
+            for (final option in field.options)
+              DropdownMenuItem(value: option, child: Text(option)),
+          ],
+          onChanged: (value) => setState(() => _fieldValues[field.id] = value),
+        );
+      case ReportFieldType.singleChoice:
+        return FormField<String>(
+          initialValue: _fieldValues[field.id] as String?,
+          validator: field.required
+              ? (value) => value == null ? 'Campo obrigatório' : null
+              : null,
+          builder: (state) => InputDecorator(
+            decoration: decoration.copyWith(errorText: state.errorText),
+            child: Column(
+              children: [
+                for (final option in field.options)
+                  RadioListTile<String>(
+                    value: option,
+                    groupValue: state.value,
+                    title: Text(option),
+                    contentPadding: EdgeInsets.zero,
+                    onChanged: (value) {
+                      state.didChange(value);
+                      setState(() => _fieldValues[field.id] = value);
+                    },
+                  ),
+              ],
+            ),
+          ),
+        );
+      case ReportFieldType.multiChoice:
+        final selected = List<String>.from(
+          (_fieldValues[field.id] as List<String>?) ?? const [],
+        );
+        return FormField<List<String>>(
+          initialValue: selected,
+          validator: field.required
+              ? (value) => value == null || value.isEmpty
+                    ? 'Selecione pelo menos uma opção'
+                    : null
+              : null,
+          builder: (state) => InputDecorator(
+            decoration: decoration.copyWith(errorText: state.errorText),
+            child: Column(
+              children: [
+                for (final option in field.options)
+                  CheckboxListTile(
+                    value: selected.contains(option),
+                    title: Text(option),
+                    contentPadding: EdgeInsets.zero,
+                    onChanged: (checked) {
+                      if (checked == true) {
+                        selected.add(option);
+                      } else {
+                        selected.remove(option);
+                      }
+                      state.didChange(selected);
+                      setState(() => _fieldValues[field.id] = selected);
+                    },
+                  ),
+              ],
+            ),
+          ),
+        );
     }
   }
 
@@ -72,6 +239,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
   }
 
   Future<void> _analyze() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
     final reportsController = context.read<ReportsController>();
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -81,7 +249,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
         title: _titleController.text.trim().isEmpty
             ? 'Laudo sem título'
             : _titleController.text,
-        text: _textController.text,
+        text: _formText(),
       );
       navigator.pushReplacement(
         MaterialPageRoute(builder: (_) => ReportDetailsScreen(report: report)),
@@ -115,59 +283,64 @@ class _NewReportScreenState extends State<NewReportScreen> {
           const SizedBox(width: 8),
         ],
       ),
-      body: ResponsiveListView(
-        maxContentWidth: 800,
-        children: [
-          const _PrivacyNotice(),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton.icon(
-              onPressed: currentStage == null ? _useTemplate : null,
-              icon: const Icon(Icons.article_outlined),
-              label: const Text('Usar modelo de laudo'),
+      body: Form(
+        key: _formKey,
+        child: ResponsiveListView(
+          maxContentWidth: 800,
+          children: [
+            const _PrivacyNotice(),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: currentStage == null ? _useTemplate : null,
+                icon: const Icon(Icons.article_outlined),
+                label: const Text('Usar modelo de laudo'),
+              ),
             ),
-          ),
-          TextField(
-            controller: _titleController,
-            enabled: currentStage == null,
-            decoration: const InputDecoration(
-              labelText: 'Título',
-              hintText: 'Ex.: Avaliação neuropsicológica – caso 12',
-              helperText: 'Evite incluir o nome do paciente no título.',
-            ),
-          ),
-          TextField(
-            controller: _textController,
-            enabled: currentStage == null,
-            minLines: 14,
-            maxLines: null,
-            keyboardType: TextInputType.multiline,
-            decoration: const InputDecoration(
-              labelText: 'Texto do laudo ou prontuário',
-              hintText: 'Use um modelo ou cole aqui o conteúdo do documento…',
-              alignLabelWithHint: true,
-            ),
-          ),
-          if (currentStage == null)
-            ListenableBuilder(
-              listenable: _textController,
-              builder: (context, _) => FilledButton.icon(
-                onPressed: _textController.text.trim().isEmpty
-                    ? null
-                    : _analyze,
-                icon: const Icon(Icons.auto_awesome),
-                label: const Text('Analisar laudo'),
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 18),
+            if (_selectedTemplate?.isForm ?? false)
+              for (final field in _selectedTemplate!.fields)
+                _buildTemplateField(field)
+            else
+              TextField(
+                controller: _titleController,
+                enabled: currentStage == null,
+                decoration: const InputDecoration(
+                  labelText: 'Título',
+                  hintText: 'Ex.: Avaliação neuropsicológica – caso 12',
+                  helperText: 'Evite incluir o nome do paciente no título.',
                 ),
               ),
-            )
-          else
-            PipelineProgress(
-              currentStage: currentStage,
-              usesLanguageModel: reportsController.usesLanguageModel,
+            TextField(
+              controller: _textController,
+              enabled: currentStage == null,
+              minLines: 14,
+              maxLines: null,
+              keyboardType: TextInputType.multiline,
+              decoration: const InputDecoration(
+                labelText: 'Texto do laudo ou prontuário',
+                hintText: 'Use um modelo ou cole aqui o conteúdo do documento…',
+                alignLabelWithHint: true,
+              ),
             ),
-        ],
+            if (currentStage == null)
+              ListenableBuilder(
+                listenable: _textController,
+                builder: (context, _) => FilledButton.icon(
+                  onPressed: _formText().trim().isEmpty ? null : _analyze,
+                  icon: const Icon(Icons.auto_awesome),
+                  label: const Text('Analisar laudo'),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                  ),
+                ),
+              )
+            else
+              PipelineProgress(
+                currentStage: currentStage,
+                usesLanguageModel: reportsController.usesLanguageModel,
+              ),
+          ],
+        ),
       ),
     );
   }

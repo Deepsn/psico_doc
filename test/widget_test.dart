@@ -92,14 +92,8 @@ void main() {
     await tester.tap(find.text('Evolução de sessão'));
     await tester.pumpAndSettle();
 
-    final editor = tester.widget<TextField>(
-      find.widgetWithText(TextField, 'Texto do laudo ou prontuário'),
-    );
-    expect(editor.controller!.text, contains('Intervenções realizadas:'));
-    expect(editor.controller!.text, isNot(contains('{data}')));
-    expect(
-      find.widgetWithText(TextField, 'Evolução de sessão'),
-      findsOneWidget,
-    );
+    expect(find.text('Intervenções realizadas'), findsOneWidget);
+    expect(find.text('Data da sessão'), findsOneWidget);
+    expect(find.byType(TextField), findsWidgets);
   });
 }
