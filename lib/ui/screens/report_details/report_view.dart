@@ -1,0 +1,259 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import '../../../controllers/reports_controller.dart';
+import '../../../models/analyzed_report.dart';
+import '../../formatters.dart';
+import '../../widgets/engine_badge.dart';
+import 'anonymized_text_tab.dart';
+import 'privacy_tab.dart';
+import 'structured_data_tab.dart';
+import 'summary_tab.dart';
+
+/// Asks for confirmation and removes [report]. Returns true when removed.
+Future<bool> confirmDeleteReport(
+  BuildContext context,
+  AnalyzedReport report,
+) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Excluir análise?'),
+      content: const Text('Esta análise será removida do painel.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Excluir'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return false;
+  context.read<ReportsController>().remove(report);
+  return true;
+}
+
+/// The analysis results as plain text, ready to paste elsewhere.
+String reportFeedbackAsText(AnalyzedReport report) {
+  final analysis = report.semanticAnalysis;
+  return [
+    report.title,
+    '',
+    'Resumo',
+    analysis.summary,
+    if (analysis.keyPoints.isNotEmpty) ...[
+      '',
+      'Pontos-chave',
+      for (final point in analysis.keyPoints) '- $point',
+    ],
+    if (analysis.symptoms.isNotEmpty) ...[
+      '',
+      'Sintomas e queixas: ${analysis.symptoms.join(', ')}',
+    ],
+    if (analysis.themes.isNotEmpty) ...[
+      '',
+      'Temas relevantes: ${analysis.themes.join(', ')}',
+    ],
+  ].join('\n');
+}
+
+/// A report's results: a header with the key facts and actions, followed by
+/// tabs with the summary, structured data, anonymized text and privacy info.
+class ReportView extends StatelessWidget {
+  const ReportView({
+    super.key,
+    required this.report,
+    this.showTitle = true,
+    this.onDelete,
+  });
+
+  final AnalyzedReport report;
+
+  /// False when the title is already shown, e.g. in an app bar.
+  final bool showTitle;
+
+  /// Shows a delete action in the header when set.
+  final VoidCallback? onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 4,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _ReportHeader(
+            report: report,
+            showTitle: showTitle,
+            onDelete: onDelete,
+          ),
+          const TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            tabs: [
+              Tab(icon: Icon(Icons.summarize_outlined), text: 'Resumo'),
+              Tab(
+                icon: Icon(Icons.table_chart_outlined),
+                text: 'Dados estruturados',
+              ),
+              Tab(
+                icon: Icon(Icons.description_outlined),
+                text: 'Texto anonimizado',
+              ),
+              Tab(icon: Icon(Icons.shield_outlined), text: 'Privacidade'),
+            ],
+          ),
+          Expanded(
+            child: TabBarView(
+              children: [
+                SummaryTab(report: report),
+                StructuredDataTab(report: report),
+                AnonymizedTextTab(report: report),
+                PrivacyTab(report: report),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReportHeader extends StatelessWidget {
+  const _ReportHeader({
+    required this.report,
+    required this.showTitle,
+    required this.onDelete,
+  });
+
+  final AnalyzedReport report;
+  final bool showTitle;
+  final VoidCallback? onDelete;
+
+  Future<void> _copyFeedback(BuildContext context) async {
+    await Clipboard.setData(ClipboardData(text: reportFeedbackAsText(report)));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Resultado copiado para a área de transferência'),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final summaryWords = report.semanticAnalysis.summary
+        .split(RegExp(r'\s+'))
+        .length;
+
+    final actions = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        FilledButton.tonalIcon(
+          onPressed: () => _copyFeedback(context),
+          icon: const Icon(Icons.copy_all_outlined),
+          label: const Text('Copiar resultado'),
+        ),
+        if (onDelete case final onDelete?)
+          OutlinedButton.icon(
+            onPressed: onDelete,
+            icon: const Icon(Icons.delete_outline),
+            label: const Text('Excluir'),
+          ),
+      ],
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Wrap(
+            spacing: 16,
+            runSpacing: 12,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (showTitle)
+                    Text(report.title, style: theme.textTheme.headlineSmall),
+                  Text(
+                    'Analisado em ${formatDateTime(report.createdAt)}',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+              actions,
+            ],
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              EngineBadge(analysis: report.semanticAnalysis),
+              _MetaPill(
+                icon: Icons.notes,
+                label: '${report.wordCount} palavras → $summaryWords no resumo',
+              ),
+              _MetaPill(
+                icon: Icons.timer_outlined,
+                label:
+                    '${formatDuration(report.estimatedReadingTimeSaved)} '
+                    'de leitura poupados',
+              ),
+              _MetaPill(
+                icon: Icons.shield_outlined,
+                label:
+                    '${report.anonymization.totalOccurrences} '
+                    'dados anonimizados',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MetaPill extends StatelessWidget {
+  const _MetaPill({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          Icon(icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
+          Text(label, style: theme.textTheme.labelMedium),
+        ],
+      ),
+    );
+  }
+}

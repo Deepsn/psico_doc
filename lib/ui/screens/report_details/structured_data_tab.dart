@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../models/analyzed_report.dart';
 import '../../../models/structured_data.dart';
 import '../../formatters.dart';
+import '../../widgets/responsive_columns.dart';
 import '../../widgets/responsive_list_view.dart';
 import '../../widgets/section_card.dart';
 
@@ -16,47 +17,58 @@ class StructuredDataTab extends StatelessWidget {
     final data = report.structuredData;
 
     return ResponsiveListView(
+      maxContentWidth: 1200,
       children: [
-        SectionCard(
-          title: 'Informações gerais',
-          icon: Icons.info_outline,
-          child: Wrap(
-            spacing: 32,
-            runSpacing: 16,
-            children: [
-              _InfoItem(label: 'Idade', value: data.age ?? '—'),
-              _InfoItem(
-                label: 'Sessões registradas',
-                value: data.sessionCount?.toString() ?? '—',
+        ResponsiveColumns(
+          primaryFlex: 1,
+          secondaryFlex: 1,
+          primary: [
+            SectionCard(
+              title: 'Informações gerais',
+              icon: Icons.info_outline,
+              child: Wrap(
+                spacing: 32,
+                runSpacing: 16,
+                children: [
+                  _InfoItem(label: 'Idade', value: data.age ?? '—'),
+                  _InfoItem(
+                    label: 'Sessões registradas',
+                    value: data.sessionCount?.toString() ?? '—',
+                  ),
+                  _InfoItem(label: 'Seções', value: '${data.sections.length}'),
+                  _InfoItem(label: 'Datas', value: '${data.dates.length}'),
+                  _InfoItem(label: 'Palavras', value: '${report.wordCount}'),
+                ],
               ),
-              _InfoItem(label: 'Seções', value: '${data.sections.length}'),
-              _InfoItem(label: 'Datas', value: '${data.dates.length}'),
-              _InfoItem(label: 'Palavras', value: '${report.wordCount}'),
-            ],
-          ),
-        ),
-        SectionCard(
-          title: 'Testes psicológicos',
-          icon: Icons.assignment_outlined,
-          child: data.tests.isEmpty
-              ? const Text('Nenhum teste psicológico identificado.')
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final test in data.tests) _TestResultTile(test: test),
-                  ],
-                ),
-        ),
-        SectionCard(
-          title: 'Linha do tempo',
-          icon: Icons.timeline,
-          child: data.dates.isEmpty
-              ? const Text('Nenhuma data identificada.')
-              : Column(
-                  children: [
-                    for (final date in data.dates) _TimelineEntry(date: date),
-                  ],
-                ),
+            ),
+            SectionCard(
+              title: 'Testes psicológicos',
+              icon: Icons.assignment_outlined,
+              child: data.tests.isEmpty
+                  ? const Text('Nenhum teste psicológico identificado.')
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final test in data.tests)
+                          _TestResultTile(test: test),
+                      ],
+                    ),
+            ),
+          ],
+          secondary: [
+            SectionCard(
+              title: 'Linha do tempo',
+              icon: Icons.timeline,
+              child: data.dates.isEmpty
+                  ? const Text('Nenhuma data identificada.')
+                  : Column(
+                      children: [
+                        for (final date in data.dates)
+                          _TimelineEntry(date: date),
+                      ],
+                    ),
+            ),
+          ],
         ),
         SectionCard(
           title: 'Seções do documento',

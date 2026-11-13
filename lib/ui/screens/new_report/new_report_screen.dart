@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../controllers/reports_controller.dart';
 import '../../../data/sample_reports.dart';
 import '../../../models/report_template.dart';
+import '../../breakpoints.dart';
 import '../../formatters.dart';
 import '../../widgets/pipeline_progress.dart';
 import '../../widgets/responsive_list_view.dart';
@@ -243,6 +244,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
     final reportsController = context.read<ReportsController>();
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final sideBySide = Breakpoints.isExpanded(context);
 
     try {
       final report = await reportsController.analyze(
@@ -251,9 +253,16 @@ class _NewReportScreenState extends State<NewReportScreen> {
             : _titleController.text,
         text: _formText(),
       );
-      navigator.pushReplacement(
-        MaterialPageRoute(builder: (_) => ReportDetailsScreen(report: report)),
-      );
+      // Wide windows show the result next to the report list instead.
+      if (sideBySide) {
+        navigator.pop(report);
+      } else {
+        navigator.pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => ReportDetailsScreen(report: report),
+          ),
+        );
+      }
     } catch (error) {
       messenger.showSnackBar(
         SnackBar(content: Text('Não foi possível analisar o laudo: $error')),

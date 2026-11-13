@@ -42,7 +42,7 @@ void main() {
   testWidgets('analyzes a sample report and shows the result', (tester) async {
     await tester.pumpWidget(buildApp());
 
-    await tester.tap(find.text('Novo laudo'));
+    await tester.tap(find.byTooltip('Novo laudo'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Carregar laudo de exemplo'));
@@ -82,9 +82,47 @@ void main() {
     expect(find.byIcon(Icons.description_outlined), findsWidgets);
   });
 
+  testWidgets('shows the result next to the report list on wide windows', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(buildApp());
+
+    await tester.tap(find.byTooltip('Novo laudo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Carregar laudo de exemplo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(sampleReports.first.title).last);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Analisar laudo'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Analisar laudo'));
+    await tester.pumpAndSettle();
+
+    // Back in the shell, on the reports page, with the new report selected.
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.text('Copiar resultado'), findsOneWidget);
+    expect(
+      find.widgetWithText(ListTile, sampleReports.first.title),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Análise local'), findsOneWidget);
+
+    await tester.tap(find.text('Excluir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Excluir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nenhum laudo analisado ainda.'), findsOneWidget);
+  });
+
   testWidgets('starts a laudo from a template', (tester) async {
     await tester.pumpWidget(buildApp());
-    await tester.tap(find.text('Novo laudo'));
+    await tester.tap(find.byTooltip('Novo laudo'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Usar modelo de laudo'));

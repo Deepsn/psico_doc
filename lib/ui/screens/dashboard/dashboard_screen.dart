@@ -2,86 +2,264 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../controllers/reports_controller.dart';
+import '../../../models/analyzed_report.dart';
 import '../../../models/dashboard_summary.dart';
+import '../../breakpoints.dart';
 import '../../formatters.dart';
 import '../../widgets/frequency_bars.dart';
 import '../../widgets/language_model_status_chip.dart';
+import '../../widgets/responsive_columns.dart';
 import '../../widgets/responsive_list_view.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/stat_card.dart';
-import '../new_report/new_report_screen.dart';
-import '../settings/settings_screen.dart';
+import '../shell/app_shell.dart';
 import 'report_list_tile.dart';
 
+/// Overview of all analyzed reports: indicators, the latest result, recent
+/// reports and the most frequent symptoms and themes.
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
+
+  static const _recentReportCount = 5;
 
   @override
   Widget build(BuildContext context) {
     final reportsController = context.watch<ReportsController>();
     final reports = reportsController.reports;
-    final isNarrow = MediaQuery.sizeOf(context).width < 600;
+    final summary = reportsController.summary;
+    final shell = AppShell.of(context);
+    final isCompact = Breakpoints.isCompact(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Row(
-          children: [
-            Icon(Icons.psychology_outlined),
-            SizedBox(width: 8),
-            Flexible(
-              child: Text('PsicoSíntese', overflow: TextOverflow.ellipsis),
-            ),
-          ],
-        ),
+        title: isCompact
+            ? const Row(
+                children: [
+                  Icon(Icons.psychology_outlined),
+                  SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      'PsicoSíntese',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              )
+            : const Text('Painel'),
         actions: [
           LanguageModelStatusChip(
-            compact: isNarrow,
-            onPressed: () => _openSettings(context),
+            compact: isCompact,
+            onPressed: () => shell.goTo(ShellDestination.settings),
           ),
-          IconButton(
-            tooltip: 'Configurações',
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => _openSettings(context),
-          ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 16),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openNewReport(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Novo laudo'),
-      ),
       body: reports.isEmpty
-          ? _EmptyDashboard(onNewReport: () => _openNewReport(context))
+          ? _EmptyDashboard(onNewReport: shell.startNewReport)
           : ResponsiveListView(
+              maxContentWidth: 1280,
               children: [
-                _Indicators(summary: reportsController.summary),
-                _Insights(summary: reportsController.summary),
-                SectionCard(
-                  title: 'Laudos analisados',
-                  icon: Icons.folder_open_outlined,
-                  child: Column(
-                    children: [
-                      for (final report in reports)
-                        ReportListTile(report: report),
-                    ],
-                  ),
+                _Welcome(
+                  summary: summary,
+                  onNewReport: shell.startNewReport,
+                  onShowAll: () => shell.goTo(ShellDestination.reports),
+                ),
+                _Indicators(summary: summary),
+                ResponsiveColumns(
+                  breakpoint: 900,
+                  primary: [
+                    _LatestResult(
+                      report: reports.first,
+                      onOpen: () => shell.openReport(reports.first),
+                    ),
+                    SectionCard(
+                      title: 'Laudos recentes',
+                      icon: Icons.history,
+                      trailing: TextButton(
+                        onPressed: () => shell.goTo(ShellDestination.reports),
+                        child: const Text('Ver todos'),
+                      ),
+                      child: Column(
+                        children: [
+                          for (final report in reports.take(_recentReportCount))
+                            ReportListTile(
+                              report: report,
+                              onTap: () => shell.openReport(report),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  secondary: [
+                    SectionCard(
+                      title: 'Sintomas mais frequentes',
+                      icon: Icons.monitor_heart_outlined,
+                      child: FrequencyBars(
+                        entries: summary.topSymptoms,
+                        total: summary.reportCount,
+                        emptyMessage: 'Nenhum sintoma identificado ainda.',
+                      ),
+                    ),
+                    SectionCard(
+                      title: 'Temas recorrentes',
+                      icon: Icons.topic_outlined,
+                      child: FrequencyBars(
+                        entries: summary.topThemes,
+                        total: summary.reportCount,
+                        emptyMessage: 'Nenhum tema identificado ainda.',
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
     );
   }
+}
 
-  void _openNewReport(BuildContext context) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const NewReportScreen()));
+class _Welcome extends StatelessWidget {
+  const _Welcome({
+    required this.summary,
+    required this.onNewReport,
+    required this.onShowAll,
+  });
+
+  final DashboardSummary summary;
+  final VoidCallback onNewReport;
+  final VoidCallback onShowAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final count = summary.reportCount;
+
+    return Wrap(
+      spacing: 16,
+      runSpacing: 12,
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Bem-vindo(a) de volta', style: theme.textTheme.headlineSmall),
+            Text(
+              '${formatDate(DateTime.now())} · '
+              '$count ${count == 1 ? 'laudo analisado' : 'laudos analisados'} '
+              'nesta sessão',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OutlinedButton.icon(
+              onPressed: onShowAll,
+              icon: const Icon(Icons.folder_open_outlined),
+              label: const Text('Ver laudos'),
+            ),
+            FilledButton.icon(
+              onPressed: onNewReport,
+              icon: const Icon(Icons.auto_awesome),
+              label: const Text('Analisar novo laudo'),
+            ),
+          ],
+        ),
+      ],
+    );
   }
+}
 
-  void _openSettings(BuildContext context) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
+/// The newest report's summary, so its result is one click away.
+class _LatestResult extends StatelessWidget {
+  const _LatestResult({required this.report, required this.onOpen});
+
+  final AnalyzedReport report;
+  final VoidCallback onOpen;
+
+  static const _maxSymptoms = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final analysis = report.semanticAnalysis;
+
+    return Card(
+      color: colors.primaryContainer,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Row(
+              spacing: 10,
+              children: [
+                Icon(Icons.mark_chat_read_outlined, color: colors.primary),
+                Expanded(
+                  child: Text(
+                    'Último resultado',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: colors.onPrimaryContainer,
+                    ),
+                  ),
+                ),
+                Text(
+                  formatDateTime(report.createdAt),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colors.onPrimaryContainer,
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              report.title,
+              style: theme.textTheme.titleLarge?.copyWith(
+                color: colors.onPrimaryContainer,
+              ),
+            ),
+            Text(
+              analysis.summary,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: colors.onPrimaryContainer,
+                height: 1.5,
+              ),
+            ),
+            if (analysis.symptoms.isNotEmpty)
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final symptom in analysis.symptoms.take(_maxSymptoms))
+                    Chip(
+                      label: Text(symptom),
+                      visualDensity: VisualDensity.compact,
+                      backgroundColor: colors.surface,
+                      side: BorderSide.none,
+                    ),
+                ],
+              ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.icon(
+                onPressed: onOpen,
+                icon: const Icon(Icons.arrow_forward),
+                label: const Text('Ver resultado completo'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -90,15 +268,33 @@ class _EmptyDashboard extends StatelessWidget {
 
   final VoidCallback onNewReport;
 
+  static const _steps = [
+    (
+      Icons.edit_note,
+      'Escreva ou cole',
+      'Use um modelo de laudo ou cole o texto de um documento.',
+    ),
+    (
+      Icons.shield_outlined,
+      'Anonimização',
+      'Dados pessoais são trocados por marcadores antes da análise.',
+    ),
+    (
+      Icons.summarize_outlined,
+      'Resultado',
+      'Resumo, pontos-chave, sintomas, temas e testes em um só lugar.',
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
+          constraints: const BoxConstraints(maxWidth: 840),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -125,6 +321,39 @@ class _EmptyDashboard extends StatelessWidget {
                 icon: const Icon(Icons.add),
                 label: const Text('Analisar primeiro laudo'),
               ),
+              const SizedBox(height: 32),
+              Wrap(
+                spacing: 16,
+                runSpacing: 16,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final (index, (icon, title, description))
+                      in _steps.indexed)
+                    SizedBox(
+                      width: 260,
+                      child: Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 8,
+                            children: [
+                              Icon(icon, color: theme.colorScheme.primary),
+                              Text(
+                                '${index + 1}. $title',
+                                style: theme.textTheme.titleSmall,
+                              ),
+                              Text(
+                                description,
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ],
           ),
         ),
@@ -139,7 +368,7 @@ class _Indicators extends StatelessWidget {
 
   final DashboardSummary summary;
 
-  static const _spacing = 12.0;
+  static const _spacing = 16.0;
 
   @override
   Widget build(BuildContext context) {
@@ -187,55 +416,6 @@ class _Indicators extends StatelessWidget {
           children: [
             for (final card in cards) SizedBox(width: cardWidth, child: card),
           ],
-        );
-      },
-    );
-  }
-}
-
-/// Most frequent symptoms and themes, side by side on wide screens.
-class _Insights extends StatelessWidget {
-  const _Insights({required this.summary});
-
-  final DashboardSummary summary;
-
-  @override
-  Widget build(BuildContext context) {
-    final symptoms = SectionCard(
-      title: 'Sintomas mais frequentes',
-      icon: Icons.monitor_heart_outlined,
-      child: FrequencyBars(
-        entries: summary.topSymptoms,
-        total: summary.reportCount,
-        emptyMessage: 'Nenhum sintoma identificado ainda.',
-      ),
-    );
-    final themes = SectionCard(
-      title: 'Temas recorrentes',
-      icon: Icons.topic_outlined,
-      child: FrequencyBars(
-        entries: summary.topThemes,
-        total: summary.reportCount,
-        emptyMessage: 'Nenhum tema identificado ainda.',
-      ),
-    );
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < 700) {
-          return Column(
-            children: [symptoms, const SizedBox(height: 16), themes],
-          );
-        }
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: symptoms),
-              const SizedBox(width: 16),
-              Expanded(child: themes),
-            ],
-          ),
         );
       },
     );

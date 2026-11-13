@@ -5,7 +5,7 @@ import 'controllers/gemma_model_controller.dart';
 import 'controllers/reports_controller.dart';
 import 'controllers/settings_controller.dart';
 import 'controllers/templates_controller.dart';
-import 'ui/screens/dashboard/dashboard_screen.dart';
+import 'ui/screens/shell/app_shell.dart';
 import 'ui/theme/app_theme.dart';
 
 class PsicoSinteseApp extends StatelessWidget {
@@ -39,7 +39,7 @@ class PsicoSinteseApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
-        home: const DashboardScreen(),
+        home: const AppShell(),
       ),
     );
   }
