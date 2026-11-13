@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../../controllers/auth_controller.dart';
 import '../../../models/analyzed_report.dart';
 import '../../breakpoints.dart';
+import '../auth/auth_gate.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../new_report/new_report_screen.dart';
 import '../report_details/report_details_screen.dart';
@@ -10,16 +13,42 @@ import '../settings/settings_screen.dart';
 import '../templates/templates_screen.dart';
 
 enum ShellDestination {
-  dashboard('Painel', Icons.space_dashboard_outlined, Icons.space_dashboard),
-  reports('Laudos', Icons.folder_open_outlined, Icons.folder),
-  templates('Modelos', Icons.article_outlined, Icons.article),
-  settings('Configurações', Icons.settings_outlined, Icons.settings);
+  dashboard(
+    'Painel',
+    Icons.space_dashboard_outlined,
+    Icons.space_dashboard,
+    AppPermissions.dashboard,
+  ),
+  reports(
+    'Laudos',
+    Icons.folder_open_outlined,
+    Icons.folder,
+    AppPermissions.reports,
+  ),
+  templates(
+    'Modelos',
+    Icons.article_outlined,
+    Icons.article,
+    AppPermissions.templates,
+  ),
+  settings(
+    'Configurações',
+    Icons.settings_outlined,
+    Icons.settings,
+    AppPermissions.settings,
+  );
 
-  const ShellDestination(this.label, this.icon, this.selectedIcon);
+  const ShellDestination(
+    this.label,
+    this.icon,
+    this.selectedIcon,
+    this.permission,
+  );
 
   final String label;
   final IconData icon;
   final IconData selectedIcon;
+  final String permission;
 }
 
 /// The app frame: a navigation rail on wide windows (web/desktop) or a bottom
@@ -39,8 +68,10 @@ class AppShellState extends State<AppShell> {
   var _destination = ShellDestination.dashboard;
   String? _selectedReportId;
 
-  void goTo(ShellDestination destination) =>
-      setState(() => _destination = destination);
+  void goTo(ShellDestination destination) {
+    if (!context.read<AuthController>().has(destination.permission)) return;
+    setState(() => _destination = destination);
+  }
 
   void selectReport(AnalyzedReport? report) =>
       setState(() => _selectedReportId = report?.id);
@@ -55,21 +86,44 @@ class AppShellState extends State<AppShell> {
       });
     } else {
       Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => ReportDetailsScreen(report: report)),
+        MaterialPageRoute(
+          builder: (_) => RequirePermission(
+            permission: AppPermissions.reports,
+            child: ReportDetailsScreen(report: report),
+          ),
+        ),
       );
     }
   }
 
   Future<void> startNewReport() async {
     final report = await Navigator.of(context).push<AnalyzedReport>(
-      MaterialPageRoute(builder: (_) => const NewReportScreen()),
+      MaterialPageRoute(
+        builder: (_) => const RequirePermission(
+          permission: AppPermissions.reports,
+          child: NewReportScreen(),
+        ),
+      ),
     );
     if (report != null && mounted) openReport(report);
   }
 
   @override
   Widget build(BuildContext context) {
-    final page = switch (_destination) {
+    final auth = context.watch<AuthController>();
+    final destinations = [
+      for (final destination in ShellDestination.values)
+        if (auth.has(destination.permission)) destination,
+    ];
+    if (destinations.isEmpty) return const AccessDeniedScreen();
+
+    final current = destinations.contains(_destination)
+        ? _destination
+        : destinations.first;
+    final selectedIndex = destinations.indexOf(current);
+    void select(int index) => goTo(destinations[index]);
+
+    final page = switch (current) {
       ShellDestination.dashboard => const DashboardScreen(),
       ShellDestination.reports => ReportsScreen(
         selectedReportId: _selectedReportId,
@@ -79,10 +133,12 @@ class AppShellState extends State<AppShell> {
       ShellDestination.settings => const SettingsScreen(),
     };
     final showsNewReportAction =
-        _destination == ShellDestination.dashboard ||
-        _destination == ShellDestination.reports;
+        auth.has(AppPermissions.reports) &&
+        (current == ShellDestination.dashboard ||
+            current == ShellDestination.reports);
 
-    if (Breakpoints.isCompact(context)) {
+    // Navigation bars and rails need at least two destinations.
+    if (Breakpoints.isCompact(context) || destinations.length < 2) {
       return Scaffold(
         body: page,
         floatingActionButton: showsNewReportAction
@@ -93,19 +149,20 @@ class AppShellState extends State<AppShell> {
                 label: const Text('Novo laudo'),
               )
             : null,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _destination.index,
-          onDestinationSelected: (index) =>
-              goTo(ShellDestination.values[index]),
-          destinations: [
-            for (final destination in ShellDestination.values)
-              NavigationDestination(
-                icon: Icon(destination.icon),
-                selectedIcon: Icon(destination.selectedIcon),
-                label: destination.label,
+        bottomNavigationBar: destinations.length < 2
+            ? null
+            : NavigationBar(
+                selectedIndex: selectedIndex,
+                onDestinationSelected: select,
+                destinations: [
+                  for (final destination in destinations)
+                    NavigationDestination(
+                      icon: Icon(destination.icon),
+                      selectedIcon: Icon(destination.selectedIcon),
+                      label: destination.label,
+                    ),
+                ],
               ),
-          ],
-        ),
       );
     }
 
@@ -122,9 +179,8 @@ class AppShellState extends State<AppShell> {
             labelType: extended
                 ? NavigationRailLabelType.none
                 : NavigationRailLabelType.all,
-            selectedIndex: _destination.index,
-            onDestinationSelected: (index) =>
-                goTo(ShellDestination.values[index]),
+            selectedIndex: selectedIndex,
+            onDestinationSelected: select,
             leading: Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 16),
               child: Column(
@@ -134,7 +190,9 @@ class AppShellState extends State<AppShell> {
                 spacing: 20,
                 children: [
                   _Brand(extended: extended),
-                  if (extended)
+                  if (!auth.has(AppPermissions.reports))
+                    const SizedBox.shrink()
+                  else if (extended)
                     FloatingActionButton.extended(
                       tooltip: 'Novo laudo',
                       elevation: 0,
@@ -153,7 +211,7 @@ class AppShellState extends State<AppShell> {
               ),
             ),
             destinations: [
-              for (final destination in ShellDestination.values)
+              for (final destination in destinations)
                 NavigationRailDestination(
                   icon: Icon(destination.icon),
                   selectedIcon: Icon(destination.selectedIcon),

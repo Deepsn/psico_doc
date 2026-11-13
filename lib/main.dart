@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:psico_sintese/controllers/supabase_controller.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
+import 'controllers/auth_controller.dart';
 import 'controllers/gemma_model_controller.dart';
 import 'controllers/settings_controller.dart';
 import 'controllers/templates_controller.dart';
@@ -16,7 +18,9 @@ Future<void> main() async {
   await dotenv.load();
 
   final supabaseController = SupabaseController();
-  supabaseController.initialize();
+  await supabaseController.initialize();
+
+  final authController = AuthController(Supabase.instance.client);
 
   final settingsController = SettingsController(SettingsStorage());
   await settingsController.load();
@@ -29,6 +33,7 @@ Future<void> main() async {
 
   runApp(
     PsicoSinteseApp(
+      authController: authController,
       settingsController: settingsController,
       gemmaModelController: gemmaModelController,
       templatesController: templatesController,

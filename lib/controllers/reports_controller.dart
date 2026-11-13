@@ -59,6 +59,11 @@ class ReportsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void clear() {
+    _reports.clear();
+    notifyListeners();
+  }
+
   /// True when Gemma is enabled and its model is on the device.
   bool get usesLanguageModel =>
       _settingsController.settings.useLanguageModel && _gemmaModel.isInstalled;

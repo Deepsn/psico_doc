@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../controllers/auth_controller.dart';
 import '../../../controllers/reports_controller.dart';
 import '../../../data/sample_reports.dart';
 import '../../../models/report_template.dart';
@@ -8,6 +9,7 @@ import '../../breakpoints.dart';
 import '../../formatters.dart';
 import '../../widgets/pipeline_progress.dart';
 import '../../widgets/responsive_list_view.dart';
+import '../auth/auth_gate.dart';
 import '../report_details/report_details_screen.dart';
 import 'template_picker_sheet.dart';
 
@@ -259,7 +261,10 @@ class _NewReportScreenState extends State<NewReportScreen> {
       } else {
         navigator.pushReplacement(
           MaterialPageRoute(
-            builder: (_) => ReportDetailsScreen(report: report),
+            builder: (_) => RequirePermission(
+              permission: AppPermissions.reports,
+              child: ReportDetailsScreen(report: report),
+            ),
           ),
         );
       }

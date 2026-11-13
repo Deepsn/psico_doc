@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:psico_sintese/app.dart';
+import 'package:psico_sintese/controllers/auth_controller.dart';
 import 'package:psico_sintese/controllers/gemma_model_controller.dart';
 import 'package:psico_sintese/controllers/settings_controller.dart';
 import 'package:psico_sintese/controllers/templates_controller.dart';
@@ -19,6 +20,14 @@ void main() {
   // Tests cannot load a 2.6 GB model, so only local analysis is used and the
   // Gemma controller is never initialized.
   Widget buildApp() => PsicoSinteseApp(
+    authController: AuthController.signedIn(
+      permissions: {
+        AppPermissions.dashboard,
+        AppPermissions.reports,
+        AppPermissions.templates,
+        AppPermissions.settings,
+      },
+    ),
     settingsController: settings,
     gemmaModelController: GemmaModelController(OnDeviceGemma()),
     templatesController: templates,

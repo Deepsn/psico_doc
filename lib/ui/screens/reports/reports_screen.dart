@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../controllers/reports_controller.dart';
 import '../../../models/analyzed_report.dart';
 import '../../breakpoints.dart';
+import '../auth/auth_gate.dart';
 import '../dashboard/report_list_tile.dart';
 import '../report_details/report_view.dart';
 import '../shell/app_shell.dart';
@@ -71,7 +72,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Laudos')),
+      appBar: AppBar(
+        title: const Text('Laudos'),
+        actions: const [AccountMenuButton(), SizedBox(width: 8)],
+      ),
       body: !sideBySide
           ? list
           : Row(

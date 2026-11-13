@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../controllers/auth_controller.dart';
 import '../../../controllers/templates_controller.dart';
 import '../../../models/report_template.dart';
+import '../auth/auth_gate.dart';
 import '../templates/templates_screen.dart';
 
 /// Shows the psychologist's templates and returns the one they pick.
@@ -69,7 +71,12 @@ class _TemplatePickerSheet extends StatelessWidget {
                   icon: const Icon(Icons.edit_note),
                   label: const Text('Gerenciar modelos'),
                   onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const TemplatesScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => const RequirePermission(
+                        permission: AppPermissions.templates,
+                        child: TemplatesScreen(),
+                      ),
+                    ),
                   ),
                 ),
               ),

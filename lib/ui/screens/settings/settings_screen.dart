@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../controllers/auth_controller.dart';
 import '../../../controllers/gemma_model_controller.dart';
 import '../../../controllers/settings_controller.dart';
 import '../../../services/on_device_gemma.dart';
 import '../../widgets/responsive_list_view.dart';
 import '../../widgets/section_card.dart';
+import '../auth/auth_gate.dart';
 import '../templates/templates_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -17,7 +19,10 @@ class SettingsScreen extends StatelessWidget {
     final settings = settingsController.settings;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Configurações')),
+      appBar: AppBar(
+        title: const Text('Configurações'),
+        actions: const [AccountMenuButton(), SizedBox(width: 8)],
+      ),
       body: ResponsiveListView(
         maxContentWidth: 800,
         children: [
@@ -55,7 +60,12 @@ class SettingsScreen extends StatelessWidget {
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const TemplatesScreen()),
+                MaterialPageRoute(
+                  builder: (_) => const RequirePermission(
+                    permission: AppPermissions.templates,
+                    child: TemplatesScreen(),
+                  ),
+                ),
               ),
             ),
           ),

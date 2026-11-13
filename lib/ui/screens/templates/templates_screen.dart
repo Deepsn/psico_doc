@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../controllers/auth_controller.dart';
 import '../../../controllers/templates_controller.dart';
 import '../../../models/report_template.dart';
 import '../../widgets/responsive_list_view.dart';
+import '../auth/auth_gate.dart';
 import 'template_editor_screen.dart';
 
 /// Lists the psychologist's laudo templates and lets them manage the list.
@@ -13,7 +15,10 @@ class TemplatesScreen extends StatelessWidget {
   void _openEditor(BuildContext context, [ReportTemplate? template]) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => TemplateEditorScreen(template: template),
+        builder: (_) => RequirePermission(
+          permission: AppPermissions.templates,
+          child: TemplateEditorScreen(template: template),
+        ),
       ),
     );
   }
@@ -63,6 +68,8 @@ class TemplatesScreen extends StatelessWidget {
               ),
             ],
           ),
+          const AccountMenuButton(),
+          const SizedBox(width: 8),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(

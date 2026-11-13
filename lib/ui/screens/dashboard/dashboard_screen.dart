@@ -12,6 +12,7 @@ import '../../widgets/responsive_columns.dart';
 import '../../widgets/responsive_list_view.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/stat_card.dart';
+import '../auth/auth_gate.dart';
 import '../shell/app_shell.dart';
 import 'report_list_tile.dart';
 
@@ -51,7 +52,9 @@ class DashboardScreen extends StatelessWidget {
             compact: isCompact,
             onPressed: () => shell.goTo(ShellDestination.settings),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 8),
+          const AccountMenuButton(),
+          const SizedBox(width: 8),
         ],
       ),
       body: reports.isEmpty
