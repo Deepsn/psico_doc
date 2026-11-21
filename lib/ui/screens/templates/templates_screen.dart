@@ -6,6 +6,7 @@ import '../../../controllers/templates_controller.dart';
 import '../../../models/report_template.dart';
 import '../../widgets/responsive_list_view.dart';
 import '../auth/auth_gate.dart';
+import 'import_template_screen.dart';
 import 'template_editor_screen.dart';
 
 /// Lists the psychologist's laudo templates and lets them manage the list.
@@ -18,6 +19,17 @@ class TemplatesScreen extends StatelessWidget {
         builder: (_) => RequirePermission(
           permission: AppPermissions.templates,
           child: TemplateEditorScreen(template: template),
+        ),
+      ),
+    );
+  }
+
+  void _openImport(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const RequirePermission(
+          permission: AppPermissions.templates,
+          child: ImportTemplateScreen(),
         ),
       ),
     );
@@ -58,6 +70,11 @@ class TemplatesScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Modelos de laudo'),
         actions: [
+          IconButton(
+            tooltip: 'Importar documento para criar modelo com IA',
+            icon: const Icon(Icons.upload_file),
+            onPressed: () => _openImport(context),
+          ),
           PopupMenuButton<VoidCallback>(
             tooltip: 'Mais opções',
             onSelected: (action) => action(),

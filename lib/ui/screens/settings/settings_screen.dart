@@ -73,12 +73,7 @@ class SettingsScreen extends StatelessWidget {
             title: 'Sobre',
             icon: Icons.info_outline,
             child: Text(
-              'PsicoSíntese é o protótipo do sistema proposto em "Sistema '
-              'Inteligente para Análise e Sumarização de Laudos Psicológicos '
-              'utilizando Processamento de Linguagem Natural" (Medrado, Silva '
-              'e Silva – Universidade Cruzeiro do Sul).\n\n'
-              'É uma ferramenta de apoio e não substitui a análise clínica '
-              'do(a) psicólogo(a).',
+              "PsicoSíntese é um protótipo de aplicativo para auxiliar psicólogos a escrever laudos clínicos. Ele não substitui o julgamento profissional e não deve ser usado como única fonte de informação.",
             ),
           ),
         ],

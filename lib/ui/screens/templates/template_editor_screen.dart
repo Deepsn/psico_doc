@@ -6,9 +6,13 @@ import '../../../models/report_template.dart';
 import '../../widgets/responsive_list_view.dart';
 
 class TemplateEditorScreen extends StatefulWidget {
-  const TemplateEditorScreen({super.key, this.template});
+  const TemplateEditorScreen({super.key, this.template, bool? isNew})
+    : isNew = isNew ?? template == null;
 
   final ReportTemplate? template;
+
+  /// True for templates not saved yet, such as one generated from a document.
+  final bool isNew;
 
   @override
   State<TemplateEditorScreen> createState() => _TemplateEditorScreenState();
@@ -57,7 +61,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     for (final field in widget.template?.fields ?? const []) _FieldDraft(field),
   ];
 
-  bool get _isNew => widget.template == null;
+  bool get _isNew => widget.isNew;
 
   @override
   void dispose() {
