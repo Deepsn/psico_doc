@@ -8,10 +8,6 @@ import '../models/semantic_analysis.dart';
 import 'gemma_model_controller.dart';
 import 'settings_controller.dart';
 
-/// Runs analyses and keeps the analyzed reports.
-///
-/// Reports live in memory only: no clinical data is written to disk, and
-/// only the anonymized version of each report is kept.
 class ReportsController extends ChangeNotifier {
   ReportsController({
     required SettingsController settings,
@@ -23,14 +19,12 @@ class ReportsController extends ChangeNotifier {
   final List<AnalyzedReport> _reports = [];
   PipelineStage? _currentStage;
 
-  /// Most recent first.
   List<AnalyzedReport> get reports => List.unmodifiable(_reports);
 
   DashboardSummary get summary => DashboardSummary.fromReports(_reports);
 
   bool get isAnalyzing => _currentStage != null;
 
-  /// The stage running right now, or null when idle.
   PipelineStage? get currentStage => _currentStage;
 
   Future<AnalyzedReport> analyze({
@@ -64,8 +58,6 @@ class ReportsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// True when the language model is enabled and ready: the hosted API is
-  /// configured, or Gemma is on the device.
   bool get usesLanguageModel =>
       _settingsController.settings.useLanguageModel && _gemmaModel.isReady;
 

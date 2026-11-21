@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../models/analyzed_report.dart';
 import '../../formatters.dart';
 
-/// A report in a list: title, date, engine and its main symptoms.
 class ReportListTile extends StatelessWidget {
   const ReportListTile({
     super.key,
@@ -15,7 +14,6 @@ class ReportListTile extends StatelessWidget {
   final AnalyzedReport report;
   final VoidCallback onTap;
 
-  /// Highlights the report currently shown next to the list.
   final bool selected;
 
   static const _maxSymptoms = 3;

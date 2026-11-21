@@ -5,16 +5,12 @@ import 'clinical_lexicon.dart';
 import 'extractive_summarizer.dart';
 import 'semantic_analyzer.dart';
 
-/// Semantic analysis using only classical NLP: TF-IDF extractive summary
-/// and keyword lexicons. Works offline on any device, and is used whenever
-/// the language model is disabled or unavailable.
 class LocalSemanticAnalyzer implements SemanticAnalyzer {
   final _summarizer = const ExtractiveSummarizer();
   final _lexicon = ClinicalLexicon();
 
   static const _maxKeyPoints = 4;
 
-  /// Sentences with recommendations or referrals become key points.
   static final _recommendationCue = anyTermPattern(
     splitTerms(
       'recomend*, suger*, encaminh*, indica-se, orientação aos, '

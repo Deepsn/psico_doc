@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// A simple bulleted list of sentences.
 class BulletList extends StatelessWidget {
   const BulletList({super.key, required this.items});
 

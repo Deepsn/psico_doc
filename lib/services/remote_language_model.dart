@@ -27,7 +27,6 @@ class RemoteLanguageModel implements TextGenerator {
       .replaceAll(RegExp(r'/+$'), '')
       .replaceAll(RegExp(r'/chat/completions$'), '');
 
-  /// The server's host, to tell the user where the text is sent.
   String get host => Uri.tryParse(baseUrl)?.host ?? baseUrl;
 
   @override
@@ -43,7 +42,6 @@ class RemoteLanguageModel implements TextGenerator {
         model: _provider.chat(model),
         system: systemInstruction,
         prompt: prompt,
-        // Deterministic answers: the same report gets the same summary.
         temperature: 0,
         maxRetries: 2,
         timeout: const TimeoutConfiguration(total: Duration(minutes: 2)),

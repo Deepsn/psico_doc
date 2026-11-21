@@ -4,13 +4,6 @@ import 'entity_match.dart';
 import 'name_recognizer.dart';
 import 'sensitive_data_patterns.dart';
 
-/// Stage 2 – removes personal data before anything is stored, displayed or
-/// sent to a language model, as required for health data by the LGPD
-/// (Lei nº 13.709/2018).
-///
-/// Regular expressions find structured identifiers (CPF, phone, e-mail...)
-/// and rule-based NER finds person names. Each distinct value receives a
-/// numbered placeholder so the text stays readable: "[NOME_1] relata...".
 class Anonymizer {
   Anonymizer({
     NameRecognizer? nameRecognizer,
@@ -33,7 +26,6 @@ class Anonymizer {
     return _replace(text, withNameParts);
   }
 
-  /// Keeps the earliest (and, on ties, the longest) of overlapping matches.
   List<EntityMatch> _removeOverlaps(List<EntityMatch> matches) {
     final sorted = [...matches]
       ..sort((a, b) {
@@ -49,8 +41,6 @@ class Anonymizer {
     return kept;
   }
 
-  /// Finds parts of recognized names that appear alone elsewhere, e.g.
-  /// "Mariana" after "Paciente: Mariana Alves Ferreira".
   List<EntityMatch> _findNameParts(String text, List<EntityMatch> detected) {
     final nameParts = detected
         .where((match) => match.type == SensitiveDataType.personName)
@@ -100,19 +90,11 @@ class Anonymizer {
 
 final _particle = RegExp('^$nameParticle\$');
 
-/// Name words relevant for matching people, without particles ("da", "dos")
-/// and very short words.
 Set<String> _nameWords(String name) => name
     .split(RegExp(r'\s+'))
     .where((word) => word.length >= 3 && !_particle.hasMatch(word))
     .toSet();
 
-/// Gives each distinct sensitive value a numbered placeholder and counts how
-/// many times it was replaced.
-///
-/// Different mentions of the same person ("Mariana", "Mariana Alves
-/// Ferreira") share one placeholder: two names are considered the same
-/// person when the words of one are contained in the words of the other.
 class _PlaceholderRegistry {
   final _placeholderByValue = <String, String>{};
   final _typeByPlaceholder = <String, SensitiveDataType>{};
@@ -169,7 +151,6 @@ class _PlaceholderRegistry {
   Set<String> _lowerCaseNameWords(String name) =>
       _nameWords(name).map((word) => word.toLowerCase()).toSet();
 
-  /// "(11) 98765-4321" and "11987654321" are the same phone number.
   String _normalize(String value) => value.toLowerCase().replaceAll(
     RegExp(r'[^\p{L}\p{N}@]', unicode: true),
     '',

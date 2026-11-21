@@ -1,11 +1,6 @@
 import '../../models/segmented_document.dart';
 import '../common/text_patterns.dart';
 
-/// Splits a report into sections (by its headings) and sentences.
-///
-/// Headings follow the structure recommended for psychological documents
-/// (Identificação, Descrição da demanda, Procedimento, Análise, Conclusão),
-/// plus a few common in clinical records.
 class DocumentSegmenter {
   const DocumentSegmenter();
 
@@ -57,7 +52,6 @@ class DocumentSegmenter {
     unicode: true,
   );
 
-  /// Abbreviations whose period does not end a sentence.
   static final _abbreviations =
       'dr dra sr sra srta prof profa n nº no p pág aprox ex obs tel av r cf'
           .split(' ')
@@ -71,7 +65,6 @@ class DocumentSegmenter {
     return SegmentedDocument(
       text: text,
       sections: sections,
-      // Sentences come from section bodies, so headings are not sentences.
       sentences: [
         for (final section in sections) ...splitSentences(section.content),
       ],
@@ -105,8 +98,6 @@ class DocumentSegmenter {
     return sections;
   }
 
-  /// Returns the title of a heading line (plus any text written after it on
-  /// the same line), or null when [line] is not a heading.
   ({String title, String inlineContent})? _parseHeading(String line) {
     if (_knownHeadingLine.firstMatch(line) case final match?) {
       return (

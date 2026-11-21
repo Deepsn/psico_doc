@@ -6,7 +6,6 @@ import '../../../controllers/reports_controller.dart';
 import '../shell/app_shell.dart';
 import 'login_screen.dart';
 
-/// Shows the login screen until a user is signed in, then the app.
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
@@ -32,7 +31,6 @@ class _AuthGateState extends State<AuthGate> {
     super.dispose();
   }
 
-  /// On sign-out, closes every pushed page and forgets the session's reports.
   void _onAuthChanged() {
     final signedIn = _auth.status == AuthStatus.signedIn;
     if (_wasSignedIn && !signedIn && mounted) {
@@ -54,7 +52,6 @@ class _AuthGateState extends State<AuthGate> {
   }
 }
 
-/// Shows [child] only when the signed-in user has [permission].
 class RequirePermission extends StatelessWidget {
   const RequirePermission({
     super.key,
@@ -115,7 +112,6 @@ class AccessDeniedScreen extends StatelessWidget {
   }
 }
 
-/// Shows the signed-in account and the sign-out action.
 class AccountMenuButton extends StatelessWidget {
   const AccountMenuButton({super.key});
 

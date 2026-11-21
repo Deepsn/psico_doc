@@ -3,12 +3,6 @@ import 'dart:math';
 import '../common/portuguese_stopwords.dart';
 import '../common/text_patterns.dart';
 
-/// Classical extractive summarization with TF-IDF, the same family of
-/// techniques used by Salvador et al. (2024).
-///
-/// Each sentence is treated as a "document": words frequent in the report
-/// but concentrated in few sentences get higher weights. The best-scored
-/// sentences are returned in their original order.
 class ExtractiveSummarizer {
   const ExtractiveSummarizer({
     this.maxSentences = 4,
@@ -18,7 +12,6 @@ class ExtractiveSummarizer {
   final int maxSentences;
   final int minWordsPerSentence;
 
-  /// Sentences with conclusions or hypotheses matter most in a report.
   static final _conclusiveCue = anyTermPattern(
     splitTerms(
       'conclu*, suger*, indic*, recomend*, hipótese*, diagnóstic*, '

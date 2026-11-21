@@ -11,7 +11,6 @@ class TemplateEditorScreen extends StatefulWidget {
 
   final ReportTemplate? template;
 
-  /// True for templates not saved yet, such as one generated from a document.
   final bool isNew;
 
   @override

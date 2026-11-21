@@ -1,4 +1,3 @@
-/// Brazilian date and duration formats used across the UI.
 library;
 
 String formatDate(DateTime date) =>

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Permission names stored in `public.roles.permissions`.
 abstract final class AppPermissions {
   static const dashboard = 'dashboard';
   static const reports = 'reports';
@@ -13,8 +12,6 @@ abstract final class AppPermissions {
 
 enum AuthStatus { loading, signedOut, signedIn }
 
-/// Tracks the Supabase session and the signed-in user's permissions, read
-/// from the `public.roles` row whose `id` is the user's id.
 class AuthController extends ChangeNotifier {
   AuthController(SupabaseClient client) : _client = client {
     _subscription = client.auth.onAuthStateChange.listen(
@@ -42,7 +39,6 @@ class AuthController extends ChangeNotifier {
   String? get email => _email;
   Set<String> get permissions => Set.unmodifiable(_permissions);
 
-  /// Set when the permissions could not be loaded (e.g. offline).
   String? get permissionsError => _permissionsError;
 
   bool has(String permission) =>
@@ -78,7 +74,6 @@ class AuthController extends ChangeNotifier {
       _permissionsError = null;
     } catch (error) {
       if (request != _request) return;
-      // Keeps the last known permissions; a new user stays with none.
       _permissionsError = 'Não foi possível carregar as permissões.';
     }
     _status = AuthStatus.signedIn;
@@ -90,7 +85,6 @@ class AuthController extends ChangeNotifier {
     if (user != null) await _loadPermissions(user);
   }
 
-  /// Returns an error message, or null on success.
   Future<String?> signIn({
     required String email,
     required String password,

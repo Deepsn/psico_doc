@@ -1,6 +1,5 @@
 import '../../models/anonymization.dart';
 
-/// A span of text recognized as sensitive data.
 class EntityMatch {
   const EntityMatch({
     required this.start,

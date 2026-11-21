@@ -1,6 +1,5 @@
 import '../common/text_patterns.dart';
 
-/// Symptom → comma-separated terms that indicate it.
 /// Terms ending in `*` are stems ("ansios*" matches "ansiosa").
 const symptomTerms = {
   'Ansiedade': 'ansiedade, ansios*, nervosismo, apreensão, apreensiv*',
@@ -43,7 +42,6 @@ const symptomTerms = {
       'discalculia, dificuldade na leitura, dificuldades na leitura',
 };
 
-/// Recurring theme → comma-separated terms that indicate it.
 const themeTerms = {
   'Família':
       'família, familiar*, mãe, pai, pais, genitor*, filho*, filha*, irmão, '
@@ -69,8 +67,6 @@ const themeTerms = {
       'atraso na fala, atraso de fala, gestação, parto',
 };
 
-/// Detects symptoms and themes with keyword lexicons, ignoring negated
-/// mentions such as "nega ideação suicida".
 class ClinicalLexicon {
   ClinicalLexicon({
     Map<String, String> symptoms = symptomTerms,
@@ -94,16 +90,12 @@ class ClinicalLexicon {
     r'[,;:.]|\s(?:mas|porém|entretanto|contudo|todavia)\s',
   );
 
-  /// Symptoms mentioned (and not negated), most frequent first.
   List<String> findSymptoms(List<String> sentences) =>
       _findTerms(_symptomPatterns, sentences);
 
-  /// Themes mentioned (and not negated), most frequent first.
   List<String> findThemes(List<String> sentences) =>
       _findTerms(_themePatterns, sentences);
 
-  /// Maps free text written by a language model ("ansiedade generalizada")
-  /// to the lexicon name ("Ansiedade") so reports can be compared.
   String normalizeSymptom(String text) => _normalize(_symptomPatterns, text);
 
   String normalizeTheme(String text) => _normalize(_themePatterns, text);

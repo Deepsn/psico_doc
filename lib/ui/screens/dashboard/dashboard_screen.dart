@@ -16,8 +16,6 @@ import '../auth/auth_gate.dart';
 import '../shell/app_shell.dart';
 import 'report_list_tile.dart';
 
-/// Overview of all analyzed reports: indicators, the latest result, recent
-/// reports and the most frequent symptoms and themes.
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
@@ -178,7 +176,6 @@ class _Welcome extends StatelessWidget {
   }
 }
 
-/// The newest report's summary, so its result is one click away.
 class _LatestResult extends StatelessWidget {
   const _LatestResult({required this.report, required this.onOpen});
 
@@ -365,7 +362,6 @@ class _EmptyDashboard extends StatelessWidget {
   }
 }
 
-/// The four headline numbers, in a grid that adapts to the screen width.
 class _Indicators extends StatelessWidget {
   const _Indicators({required this.summary});
 

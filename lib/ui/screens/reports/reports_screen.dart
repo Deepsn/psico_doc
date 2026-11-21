@@ -9,8 +9,6 @@ import '../dashboard/report_list_tile.dart';
 import '../report_details/report_view.dart';
 import '../shell/app_shell.dart';
 
-/// All analyzed reports. On wide windows the selected report's results are
-/// shown next to the list; otherwise each report opens on its own page.
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({
     super.key,

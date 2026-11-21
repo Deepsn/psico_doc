@@ -13,8 +13,6 @@ import '../auth/auth_gate.dart';
 import '../report_details/report_details_screen.dart';
 import 'template_picker_sheet.dart';
 
-/// Where the professional writes (from a template) or pastes a report and
-/// starts the analysis.
 class NewReportScreen extends StatefulWidget {
   const NewReportScreen({super.key});
 
@@ -255,7 +253,6 @@ class _NewReportScreenState extends State<NewReportScreen> {
             : _titleController.text,
         text: _formText(),
       );
-      // Wide windows show the result next to the report list instead.
       if (sideBySide) {
         navigator.pop(report);
       } else {

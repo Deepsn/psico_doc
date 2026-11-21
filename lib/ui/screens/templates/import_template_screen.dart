@@ -12,9 +12,6 @@ import '../../widgets/responsive_list_view.dart';
 import '../auth/auth_gate.dart';
 import 'template_editor_screen.dart';
 
-/// Imports an example document and asks the AI to turn it into a template.
-///
-/// The generated template opens in the editor for review before saving.
 class ImportTemplateScreen extends StatefulWidget {
   const ImportTemplateScreen({super.key});
 

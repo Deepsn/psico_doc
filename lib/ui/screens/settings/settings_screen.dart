@@ -87,7 +87,6 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-/// Lets the user choose between Gemma on the device and the cloud API.
 class _SourcePicker extends StatelessWidget {
   const _SourcePicker();
 
@@ -140,8 +139,6 @@ class _SourcePicker extends StatelessWidget {
   }
 }
 
-/// Shows the model's state and the matching action: download, cancel or
-/// remove.
 class _ModelManager extends StatelessWidget {
   const _ModelManager();
 

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Reminds the professional that automated results must be validated,
-/// following the CFP guide on Artificial Intelligence in Psychology (2024).
 class AiDisclaimerBanner extends StatelessWidget {
   const AiDisclaimerBanner({super.key});
 

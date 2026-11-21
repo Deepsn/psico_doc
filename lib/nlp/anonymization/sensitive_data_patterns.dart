@@ -32,7 +32,6 @@ class SensitiveDataPattern {
 /// Optional "nº", "n.", "no" between a label and its number.
 const _numberSign = r'(?:n[º°o.]*\s*)?';
 
-/// Identifiers commonly found in Brazilian clinical records.
 final sensitiveDataPatterns = [
   // 123.456.789-09
   SensitiveDataPattern(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// A dashboard indicator: an icon, a highlighted value and a label.
 class StatCard extends StatelessWidget {
   const StatCard({
     super.key,
@@ -14,7 +13,6 @@ class StatCard extends StatelessWidget {
   final String value;
   final String label;
 
-  /// Optional explanation of how the value is calculated.
   final String? tooltip;
 
   @override

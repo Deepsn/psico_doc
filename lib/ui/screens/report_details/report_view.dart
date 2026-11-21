@@ -11,7 +11,6 @@ import 'privacy_tab.dart';
 import 'structured_data_tab.dart';
 import 'summary_tab.dart';
 
-/// Asks for confirmation and removes [report]. Returns true when removed.
 Future<bool> confirmDeleteReport(
   BuildContext context,
   AnalyzedReport report,
@@ -38,7 +37,6 @@ Future<bool> confirmDeleteReport(
   return true;
 }
 
-/// The analysis results as plain text, ready to paste elsewhere.
 String reportFeedbackAsText(AnalyzedReport report) {
   final analysis = report.semanticAnalysis;
   return [
@@ -62,8 +60,6 @@ String reportFeedbackAsText(AnalyzedReport report) {
   ].join('\n');
 }
 
-/// A report's results: a header with the key facts and actions, followed by
-/// tabs with the summary, structured data, anonymized text and privacy info.
 class ReportView extends StatelessWidget {
   const ReportView({
     super.key,
@@ -74,10 +70,8 @@ class ReportView extends StatelessWidget {
 
   final AnalyzedReport report;
 
-  /// False when the title is already shown, e.g. in an app bar.
   final bool showTitle;
 
-  /// Shows a delete action in the header when set.
   final VoidCallback? onDelete;
 
   @override

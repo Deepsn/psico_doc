@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import '../models/app_settings.dart';
 import '../services/settings_storage.dart';
 
-/// Holds the app settings and saves every change.
 class SettingsController extends ChangeNotifier {
   SettingsController(this._storage);
 

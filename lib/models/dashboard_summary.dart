@@ -1,6 +1,5 @@
 import 'analyzed_report.dart';
 
-/// Aggregated indicators shown on the dashboard.
 class DashboardSummary {
   const DashboardSummary({
     required this.reportCount,
@@ -42,7 +41,6 @@ class DashboardSummary {
   final int testCount;
   final Duration readingTimeSaved;
 
-  /// Term → number of reports that mention it, most frequent first.
   final List<MapEntry<String, int>> topSymptoms;
   final List<MapEntry<String, int>> topThemes;
 

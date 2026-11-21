@@ -1,7 +1,3 @@
-/// Stage 1 – normalizes and cleans raw text pasted by the professional.
-///
-/// Reports copied from PDFs or word processors often carry Windows line
-/// breaks, invisible characters, broken hyphenation and repeated spaces.
 class TextPreprocessor {
   const TextPreprocessor();
 

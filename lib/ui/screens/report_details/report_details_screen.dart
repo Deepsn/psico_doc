@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../models/analyzed_report.dart';
 import 'report_view.dart';
 
-/// The result of an analysis as a full page, used on narrow windows.
 class ReportDetailsScreen extends StatelessWidget {
   const ReportDetailsScreen({super.key, required this.report});
 

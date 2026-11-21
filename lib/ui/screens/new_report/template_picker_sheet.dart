@@ -7,7 +7,6 @@ import '../../../models/report_template.dart';
 import '../auth/auth_gate.dart';
 import '../templates/templates_screen.dart';
 
-/// Shows the psychologist's templates and returns the one they pick.
 Future<ReportTemplate?> showTemplatePicker(BuildContext context) {
   return showModalBottomSheet<ReportTemplate>(
     context: context,

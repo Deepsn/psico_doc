@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Calm teal palette, in light and dark variants.
 abstract final class AppTheme {
   static const _seedColor = Color(0xFF2E6F73);
 
@@ -16,7 +15,6 @@ abstract final class AppTheme {
       borderRadius: BorderRadius.circular(16),
       side: BorderSide(color: colors.outlineVariant),
     );
-    // Dashboard look: cards stand out from a slightly tinted page background.
     final pageColor = colors.surfaceContainerLow;
     final cardColor = brightness == Brightness.light
         ? colors.surfaceContainerLowest

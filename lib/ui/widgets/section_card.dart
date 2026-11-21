@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// A card with an icon and title header, used to group content on a page.
 class SectionCard extends StatelessWidget {
   const SectionCard({
     super.key,
@@ -14,7 +13,6 @@ class SectionCard extends StatelessWidget {
   final IconData icon;
   final Widget child;
 
-  /// Optional action shown at the end of the header, e.g. a copy button.
   final Widget? trailing;
 
   @override

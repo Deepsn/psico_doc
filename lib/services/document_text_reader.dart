@@ -5,14 +5,11 @@ import 'package:archive/archive.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 import 'package:xml/xml.dart';
 
-/// Extracts the plain text of an imported document (.pdf, .docx, .txt, .md).
 class DocumentTextReader {
   const DocumentTextReader();
 
   static const supportedExtensions = ['pdf', 'docx', 'txt', 'md'];
 
-  /// Throws a [FormatException] when the file type is not supported or the
-  /// file cannot be read.
   String read({required String fileName, required Uint8List bytes}) {
     final extension = fileName.contains('.')
         ? fileName.split('.').last.toLowerCase()

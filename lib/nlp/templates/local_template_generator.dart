@@ -1,11 +1,6 @@
 import '../../models/report_template.dart';
 import 'template_generator.dart';
 
-/// Rule-based fallback: finds the form structure from the document layout.
-///
-///  * `Rótulo: valor` lines become short text (or date) fields;
-///  * headings followed by paragraphs become long text fields;
-///  * `( ) A ( ) B` and `[ ] A [ ] B` lines become choice fields.
 class LocalTemplateGenerator implements TemplateGenerator {
   const LocalTemplateGenerator();
 
@@ -30,8 +25,6 @@ class LocalTemplateGenerator implements TemplateGenerator {
     final builder = TemplateFieldBuilder();
     String? name;
 
-    // A heading (or an empty "Rótulo:") waits to see what follows: free text
-    // makes it a long text field; more labeled lines make it just a title.
     String? pendingLabel;
     var pendingIsLabel = false;
 
@@ -114,7 +107,6 @@ class LocalTemplateGenerator implements TemplateGenerator {
     return words.length <= _maxLabelWords && !label.endsWith('.');
   }
 
-  /// Short lines in capitals ("IDENTIFICAÇÃO") or numbered ("2. Demanda").
   bool _isHeading(String line) {
     if (line.contains(':') || line.endsWith('.')) return false;
     final words = _cleanHeading(line).split(' ');
@@ -125,7 +117,6 @@ class LocalTemplateGenerator implements TemplateGenerator {
     return isUpperCase || (_numbering.hasMatch(line) && words.length <= 6);
   }
 
-  /// "2. IDENTIFICAÇÃO DO PACIENTE:" → "Identificação do paciente".
   String _cleanHeading(String text) {
     final clean = text
         .replaceFirst(_numbering, '')

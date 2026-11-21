@@ -51,12 +51,9 @@ enum ShellDestination {
   final String permission;
 }
 
-/// The app frame: a navigation rail on wide windows (web/desktop) or a bottom
-/// navigation bar on phones, around the current page.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
-  /// The shell around [context], for pages that navigate between sections.
   static AppShellState of(BuildContext context) =>
       context.findAncestorStateOfType<AppShellState>()!;
 
@@ -76,8 +73,6 @@ class AppShellState extends State<AppShell> {
   void selectReport(AnalyzedReport? report) =>
       setState(() => _selectedReportId = report?.id);
 
-  /// Shows [report] next to the report list on wide windows, or on its own
-  /// page otherwise.
   void openReport(AnalyzedReport report) {
     if (Breakpoints.isExpanded(context)) {
       setState(() {

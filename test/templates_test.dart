@@ -68,7 +68,6 @@ void main() {
     const segmenter = DocumentSegmenter();
     for (final template in defaultTemplates) {
       final lines = template.fill(today: '09/10/2026').split('\n');
-      // Write a sentence under every line, as the psychologist would.
       final filledIn = lines.map((line) => '$line\nTexto de exemplo.');
 
       final titles = segmenter

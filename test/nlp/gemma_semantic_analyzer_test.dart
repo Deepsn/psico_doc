@@ -4,7 +4,6 @@ import 'package:psico_sintese/nlp/preprocessing/document_segmenter.dart';
 import 'package:psico_sintese/nlp/semantic/gemma_semantic_analyzer.dart';
 import 'package:psico_sintese/nlp/semantic/text_generator.dart';
 
-/// Stands in for the on-device model and returns a fixed reply.
 class FakeGenerator implements TextGenerator {
   FakeGenerator(this.reply);
 
@@ -47,7 +46,6 @@ Aqui está a análise:
     expect(analysis.modelName, 'Gemma 4 E2B');
     expect(analysis.summary, '[NOME_1] apresenta ansiedade e insônia.');
     expect(analysis.keyPoints, ['Queixa de ansiedade']);
-    // Free text is mapped to the lexicon names used across the dashboard.
     expect(analysis.symptoms, ['Ansiedade', 'Alterações do sono']);
     expect(analysis.themes, ['Trabalho']);
   });

@@ -14,10 +14,8 @@ import 'entity_match.dart';
 class NameRecognizer {
   NameRecognizer();
 
-  /// Titles that may be followed by a period: "Dra. Ana".
   static final _titleTriggers = 'srta sra sr dra dr profa prof'.split(' ');
 
-  /// Words that may be followed by ":" or ",": "Paciente: Ana", "mãe, Ana".
   static final _wordTriggers = splitTerms('''
     nome completo, nome, paciente, cliente, avaliado, avaliada, avaliando,
     avalianda, criança, adolescente, menor, responsável, mãe, pai, genitora,
@@ -45,7 +43,6 @@ class NameRecognizer {
           .trim()
           .split(RegExp(r'\s+'));
 
-  /// Capitalized words that often follow a trigger but are not names.
   static final _notNames =
       '''
     não sim nenhum nenhuma ausente desconhecido desconhecida informado

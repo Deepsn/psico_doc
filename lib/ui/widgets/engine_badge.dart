@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../models/semantic_analysis.dart';
 
-/// Shows which technique produced an analysis (Gemma or local NLP).
 class EngineBadge extends StatelessWidget {
   const EngineBadge({super.key, required this.analysis});
 

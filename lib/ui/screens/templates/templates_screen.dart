@@ -9,7 +9,6 @@ import '../auth/auth_gate.dart';
 import 'import_template_screen.dart';
 import 'template_editor_screen.dart';
 
-/// Lists the psychologist's laudo templates and lets them manage the list.
 class TemplatesScreen extends StatelessWidget {
   const TemplatesScreen({super.key});
 

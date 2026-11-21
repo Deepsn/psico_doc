@@ -1,11 +1,9 @@
 import '../../models/report_template.dart';
 
-/// Turns an example document (already anonymized) into a reusable form.
 abstract interface class TemplateGenerator {
   Future<ReportTemplate> generate(String documentText);
 }
 
-/// Builds template fields with unique, readable ids.
 class TemplateFieldBuilder {
   final _fields = <ReportTemplateField>[];
   final _labels = <String>{};
@@ -14,8 +12,6 @@ class TemplateFieldBuilder {
 
   bool get isEmpty => _fields.isEmpty;
 
-  /// Ignores empty and repeated labels. Choice fields without options become
-  /// text fields, since there would be nothing to choose from.
   void add({
     required String label,
     required ReportFieldType type,

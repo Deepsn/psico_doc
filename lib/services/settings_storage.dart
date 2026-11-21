@@ -2,9 +2,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/app_settings.dart';
 
-/// Persists the app settings on the device.
-///
-/// Settings contain no clinical data, so plain key-value storage is enough.
 class SettingsStorage {
   static const _useLanguageModelKey = 'useLanguageModel';
   static const _languageModelSourceKey = 'languageModelSource';

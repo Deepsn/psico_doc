@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Copies [text] to the clipboard and confirms with a snack bar.
 class CopyButton extends StatelessWidget {
   const CopyButton({super.key, required this.text});
 

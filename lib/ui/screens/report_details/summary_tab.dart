@@ -9,8 +9,6 @@ import '../../widgets/section_card.dart';
 import '../../widgets/term_chips.dart';
 import 'copy_button.dart';
 
-/// The analysis at a glance: summary and key points on the main column,
-/// symptoms, themes, tests and quick facts on the side.
 class SummaryTab extends StatelessWidget {
   const SummaryTab({super.key, required this.report});
 

@@ -6,8 +6,6 @@ import 'clinical_lexicon.dart';
 import 'semantic_analyzer.dart';
 import 'text_generator.dart';
 
-/// Semantic analysis with a language model: the compact Gemma running on
-/// the device, or a hosted model when one is configured.
 class GemmaSemanticAnalyzer implements SemanticAnalyzer {
   GemmaSemanticAnalyzer({
     required this._generator,

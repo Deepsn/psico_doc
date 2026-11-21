@@ -8,7 +8,6 @@ import 'preprocessing/text_preprocessor.dart';
 import 'semantic/local_semantic_analyzer.dart';
 import 'semantic/semantic_analyzer.dart';
 
-/// The stages of the processing flow (Figure 1 of the paper).
 enum PipelineStage {
   preprocessing('Pré-processamento', 'Normalização e limpeza do texto'),
   anonymization('Anonimização', 'NER + RegEx para remover dados pessoais'),
@@ -21,10 +20,6 @@ enum PipelineStage {
   final String description;
 }
 
-/// Runs a report through every stage:
-///
-///   raw text → pre-processing → anonymization → structuring → semantic
-///
 /// Anonymization happens before segmentation and analysis, so no later
 /// stage (and no language model) ever sees identifiable data.
 class AnalysisPipeline {
@@ -38,7 +33,6 @@ class AnalysisPipeline {
   final _segmenter = const DocumentSegmenter();
   final _extractor = StructuredExtractor();
 
-  /// Optional: a Gemma model. When null, only local techniques are used.
   final SemanticAnalyzer? _languageModelAnalyzer;
   final SemanticAnalyzer _fallbackAnalyzer;
 
@@ -76,7 +70,6 @@ class AnalysisPipeline {
     );
   }
 
-  /// Uses the language model when available, falling back to local NLP.
   Future<SemanticAnalysis> _analyzeSemantics(SegmentedDocument document) async {
     final languageModel = _languageModelAnalyzer;
     if (languageModel == null) return _fallbackAnalyzer.analyze(document);

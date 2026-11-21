@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../nlp/common/text_patterns.dart';
 
-/// Selectable text with anonymization placeholders ([NOME_1]...) highlighted.
 class AnonymizedText extends StatelessWidget {
   const AnonymizedText(this.text, {super.key});
 

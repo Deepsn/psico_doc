@@ -3,8 +3,6 @@ import '../../models/structured_data.dart';
 import '../common/text_patterns.dart';
 import 'psych_test_catalog.dart';
 
-/// Stage 3 – extracts structured information with regular expressions:
-/// dates, age, number of sessions and psychological test results.
 class StructuredExtractor {
   StructuredExtractor({List<PsychTestInfo> testCatalog = psychTestCatalog})
     : _testPatterns = {
@@ -111,7 +109,6 @@ class StructuredExtractor {
       ..sort((a, b) => a.date.compareTo(b.date));
   }
 
-  /// Returns null for impossible dates such as 31/02/2024.
   DateTime? _buildDate({
     required int day,
     required int month,

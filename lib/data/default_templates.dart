@@ -1,9 +1,5 @@
 import '../models/report_template.dart';
 
-/// Templates available before the psychologist creates their own.
-///
-/// Headings match the ones the analyzer recognizes (see DocumentSegmenter),
-/// so a filled-in template is split into sections automatically.
 const defaultTemplates = [
   ReportTemplate(
     id: 'default-laudo-cfp',

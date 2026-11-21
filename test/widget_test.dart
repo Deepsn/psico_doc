@@ -29,7 +29,10 @@ void main() {
       },
     ),
     settingsController: settings,
-    gemmaModelController: GemmaModelController(OnDeviceGemma(), settings: settings),
+    gemmaModelController: GemmaModelController(
+      OnDeviceGemma(),
+      settings: settings,
+    ),
     templatesController: templates,
   );
 
@@ -68,7 +71,6 @@ void main() {
     await tester.tap(analyzeButton);
     await tester.pumpAndSettle();
 
-    // Report details: summary tab with the local engine.
     expect(find.text('Resumo'), findsWidgets);
     expect(find.textContaining('Análise local'), findsOneWidget);
     final anxietyChip = find.text('Ansiedade');
@@ -84,7 +86,6 @@ void main() {
     );
     expect(anxietyChip, findsOneWidget);
 
-    // Back on the dashboard, the indicators were updated.
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Laudos analisados'), findsWidgets);
@@ -113,7 +114,6 @@ void main() {
     await tester.tap(find.text('Analisar laudo'));
     await tester.pumpAndSettle();
 
-    // Back in the shell, on the reports page, with the new report selected.
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.text('Copiar resultado'), findsOneWidget);
     expect(

@@ -5,7 +5,6 @@ import 'package:psico_sintese/models/semantic_analysis.dart';
 import 'package:psico_sintese/nlp/analysis_pipeline.dart';
 import 'package:psico_sintese/nlp/semantic/semantic_analyzer.dart';
 
-/// Stands in for Gemma; records what it received.
 class FakeLanguageModel implements SemanticAnalyzer {
   FakeLanguageModel({this.fails = false});
 

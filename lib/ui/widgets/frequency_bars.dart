@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Horizontal bars showing how many reports mention each term.
 class FrequencyBars extends StatelessWidget {
   const FrequencyBars({
     super.key,
@@ -9,10 +8,8 @@ class FrequencyBars extends StatelessWidget {
     required this.emptyMessage,
   });
 
-  /// Term → number of reports, most frequent first.
   final List<MapEntry<String, int>> entries;
 
-  /// Number of reports, used as the full length of a bar.
   final int total;
   final String emptyMessage;
 

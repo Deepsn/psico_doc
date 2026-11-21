@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../nlp/analysis_pipeline.dart';
 
-/// Lists the pipeline stages, marking finished, running and pending ones.
 class PipelineProgress extends StatelessWidget {
   const PipelineProgress({
     super.key,
@@ -12,7 +11,6 @@ class PipelineProgress extends StatelessWidget {
 
   final PipelineStage currentStage;
 
-  /// When true, warns that the semantic stage may take a while.
   final bool usesLanguageModel;
 
   @override

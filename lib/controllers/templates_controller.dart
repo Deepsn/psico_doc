@@ -4,7 +4,6 @@ import '../data/default_templates.dart';
 import '../models/report_template.dart';
 import '../services/template_storage.dart';
 
-/// The psychologist's laudo templates: list, create, edit and delete.
 class TemplatesController extends ChangeNotifier {
   TemplatesController(this._storage);
 
@@ -19,7 +18,6 @@ class TemplatesController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Adds [template], or replaces the saved one with the same id.
   Future<void> save(ReportTemplate template) async {
     final index = _templates.indexWhere((saved) => saved.id == template.id);
     if (index == -1) {
@@ -35,7 +33,6 @@ class TemplatesController extends ChangeNotifier {
     await _persist();
   }
 
-  /// Brings back the default templates, keeping the psychologist's own.
   Future<void> restoreDefaults() async {
     final customTemplates = _templates.where(
       (template) => !defaultTemplates.any((d) => d.id == template.id),

@@ -63,7 +63,6 @@ class ReportTemplateField {
   };
 }
 
-/// A report structure saved by the psychologist, used to start a new laudo.
 class ReportTemplate {
   const ReportTemplate({
     required this.id,
@@ -86,18 +85,15 @@ class ReportTemplate {
     );
   }
 
-  /// Replaced by today's date when the template is used.
   static const todayToken = '{data}';
 
   final String id;
   final String name;
   final String description;
 
-  /// The text that fills the editor: headings, labeled fields, etc.
   final String content;
   final List<ReportTemplateField> fields;
 
-  /// The content ready to edit, with [todayToken] replaced by [today].
   String fill({required String today}) => content.replaceAll(todayToken, today);
 
   bool get isForm => fields.isNotEmpty;

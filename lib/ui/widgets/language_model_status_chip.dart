@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../controllers/gemma_model_controller.dart';
 import '../../controllers/settings_controller.dart';
 
-/// Shows whether the language model (on-device Gemma or hosted) is ready.
 class LanguageModelStatusChip extends StatelessWidget {
   const LanguageModelStatusChip({
     super.key,
@@ -14,7 +13,6 @@ class LanguageModelStatusChip extends StatelessWidget {
 
   final VoidCallback? onPressed;
 
-  /// Shows only the icon (with the status as tooltip), for narrow screens.
   final bool compact;
 
   @override

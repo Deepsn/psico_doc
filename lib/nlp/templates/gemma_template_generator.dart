@@ -4,7 +4,6 @@ import '../../models/report_template.dart';
 import '../semantic/text_generator.dart';
 import 'template_generator.dart';
 
-/// Asks the on-device Gemma model to describe a document's structure as a form.
 class GemmaTemplateGenerator implements TemplateGenerator {
   GemmaTemplateGenerator(this._generator);
 

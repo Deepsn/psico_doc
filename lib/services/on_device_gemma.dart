@@ -4,15 +4,10 @@ import 'package:flutter_edge_ai_litertlm/flutter_edge_ai_litertlm.dart';
 
 import '../nlp/semantic/text_generator.dart';
 
-/// Runs a Gemma model inside the app with flutter_edge_ai (LiteRT-LM engine).
-///
-/// The model file is downloaded once, stored on the device and loaded into
-/// memory on first use. Reports are processed entirely on the device.
 class OnDeviceGemma implements TextGenerator {
   static const modelName = 'Gemma 4 E2B';
   static const downloadSize = kIsWeb ? '2,0 GB' : '2,6 GB';
 
-  /// Gemma 4 E2B needs no Hugging Face token. Web uses its own build.
   static const _fileName = kIsWeb
       ? 'gemma-4-E2B-it-web.litertlm'
       : 'gemma-4-E2B-it.litertlm';
@@ -20,7 +15,6 @@ class OnDeviceGemma implements TextGenerator {
       'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm'
       '/resolve/main/$_fileName';
 
-  /// Context window: system instruction + report + answer, in tokens.
   static const _contextTokens = 4096;
   static const _maxAnswerTokens = 1024;
 
@@ -30,7 +24,6 @@ class OnDeviceGemma implements TextGenerator {
 
   InferenceModel? _model;
 
-  /// Registers the LiteRT-LM engine. Call once, before using the model.
   static Future<void> initialize() {
     return FlutterEdgeAi.initialize(
       inferenceEngines: const [LiteRtLmEngine()],
@@ -41,7 +34,6 @@ class OnDeviceGemma implements TextGenerator {
 
   Future<bool> isInstalled() => FlutterEdgeAi.isModelInstalled(_fileName);
 
-  /// Downloads the model (skipped when already on disk) and makes it active.
   Future<void> install({
     void Function(int percent)? onProgress,
     CancelToken? cancelToken,
@@ -68,7 +60,6 @@ class OnDeviceGemma implements TextGenerator {
     await FlutterEdgeAi.uninstallModel(_fileName);
   }
 
-  /// The hardware the model actually runs on (GPU or CPU), once loaded.
   PreferredBackend? get activeBackend => _model?.activeBackend;
 
   @override
@@ -79,7 +70,6 @@ class OnDeviceGemma implements TextGenerator {
     final promptTokens =
         (systemInstruction.length + prompt.length) ~/ _charactersPerToken;
     if (promptTokens + _maxAnswerTokens > _contextTokens) {
-      // Better to refuse than to let the model silently ignore part of it.
       throw StateError('o texto é longo demais para o modelo no dispositivo');
     }
 

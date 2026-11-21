@@ -14,14 +14,9 @@ class TemplateImportResult {
   final ReportTemplate template;
   final bool usedLanguageModel;
 
-  /// Explains why the language model could not be used, when that happens.
   final String? notice;
 }
 
-/// Creates a template from an imported document.
-///
-/// The document is cleaned and anonymized first, so neither the model nor
-/// the resulting template ever sees the patient's personal data.
 class TemplateImporter {
   TemplateImporter({
     this._languageModelGenerator,

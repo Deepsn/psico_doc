@@ -1,6 +1,3 @@
-/// Fictional reports for demonstrations and tests.
-///
-/// Every name, document number and contact below is invented.
 class SampleReport {
   const SampleReport({required this.title, required this.text});
 

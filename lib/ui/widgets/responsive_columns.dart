@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Two columns of widgets side by side on wide layouts, stacked on narrow ones
-/// (primary first).
 class ResponsiveColumns extends StatelessWidget {
   const ResponsiveColumns({
     super.key,
@@ -16,7 +14,6 @@ class ResponsiveColumns extends StatelessWidget {
   final List<Widget> primary;
   final List<Widget> secondary;
 
-  /// Minimum available width to show the columns side by side.
   final double breakpoint;
   final double spacing;
   final int primaryFlex;

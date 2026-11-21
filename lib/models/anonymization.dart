@@ -1,4 +1,3 @@
-/// Categories of personal data removed from reports before any analysis.
 enum SensitiveDataType {
   personName('NOME', 'Nome de pessoa'),
   cpf('CPF', 'CPF'),
@@ -14,16 +13,11 @@ enum SensitiveDataType {
 
   const SensitiveDataType(this.tag, this.label);
 
-  /// Used to build placeholders such as `[NOME_1]`.
   final String tag;
 
-  /// Human-readable label shown in the UI.
   final String label;
 }
 
-/// One distinct piece of sensitive data that was replaced by a placeholder.
-///
-/// The original value is intentionally not stored anywhere.
 class AnonymizedEntity {
   const AnonymizedEntity({
     required this.type,
@@ -39,7 +33,6 @@ class AnonymizedEntity {
 class AnonymizationResult {
   const AnonymizationResult({required this.text, required this.entities});
 
-  /// The input text with every sensitive value replaced by a placeholder.
   final String text;
   final List<AnonymizedEntity> entities;
 

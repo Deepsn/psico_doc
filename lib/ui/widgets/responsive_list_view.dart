@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// A scrollable column whose content is centered and limited in width, so
-/// pages read well both on phones and on wide desktop/web windows.
 class ResponsiveListView extends StatelessWidget {
   const ResponsiveListView({
     super.key,
@@ -16,7 +14,6 @@ class ResponsiveListView extends StatelessWidget {
 
   static const _minSidePadding = 16.0;
 
-  /// Leaves room for a floating action button below the last item.
   static const _bottomPadding = 96.0;
 
   @override

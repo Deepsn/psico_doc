@@ -1,5 +1,3 @@
-/// Frequent Portuguese words that carry little meaning on their own.
-/// Used to ignore noise when scoring sentences with TF-IDF.
 final Set<String> portugueseStopwords =
     '''
   a à ao aos apenas após aquela aquele aqui as às até cada com como contra da

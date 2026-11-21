@@ -1,4 +1,3 @@
-/// A psychological test (instrument) the extractor can recognize.
 class PsychTestInfo {
   const PsychTestInfo({
     required this.name,
@@ -14,8 +13,6 @@ class PsychTestInfo {
   final List<String> aliases;
 }
 
-/// Instruments frequently cited in Brazilian psychological reports.
-/// Extend this list to recognize new tests.
 const psychTestCatalog = [
   PsychTestInfo(
     name: 'NEUPSILIN',
