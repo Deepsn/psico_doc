@@ -29,7 +29,7 @@ void main() {
       },
     ),
     settingsController: settings,
-    gemmaModelController: GemmaModelController(OnDeviceGemma()),
+    gemmaModelController: GemmaModelController(OnDeviceGemma(), settings: settings),
     templatesController: templates,
   );
 
@@ -45,7 +45,7 @@ void main() {
     await tester.pumpWidget(buildApp());
 
     expect(find.text('Nenhum laudo analisado'), findsOneWidget);
-    expect(find.text('Gemma desativado'), findsOneWidget);
+    expect(find.text('IA desativada'), findsOneWidget);
   });
 
   testWidgets('analyzes a sample report and shows the result', (tester) async {

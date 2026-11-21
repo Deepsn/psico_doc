@@ -9,6 +9,7 @@ import 'controllers/gemma_model_controller.dart';
 import 'controllers/settings_controller.dart';
 import 'controllers/templates_controller.dart';
 import 'services/on_device_gemma.dart';
+import 'services/remote_language_model.dart';
 import 'services/settings_storage.dart';
 import 'services/template_storage.dart';
 
@@ -28,7 +29,11 @@ Future<void> main() async {
   final templatesController = TemplatesController(TemplateStorage());
   await templatesController.load();
 
-  final gemmaModelController = GemmaModelController(OnDeviceGemma());
+  final gemmaModelController = GemmaModelController(
+    OnDeviceGemma(),
+    settings: settingsController,
+    remote: RemoteLanguageModel.fromEnv(),
+  );
   await gemmaModelController.initialize();
 
   runApp(

@@ -6,12 +6,18 @@ import 'clinical_lexicon.dart';
 import 'semantic_analyzer.dart';
 import 'text_generator.dart';
 
-/// Semantic analysis with a compact Gemma model running on the device.
+/// Semantic analysis with a language model: the compact Gemma running on
+/// the device, or a hosted model when one is configured.
 class GemmaSemanticAnalyzer implements SemanticAnalyzer {
-  GemmaSemanticAnalyzer({required this._generator, required this._modelName});
+  GemmaSemanticAnalyzer({
+    required this._generator,
+    required this._modelName,
+    this._engine = AnalysisEngine.gemma,
+  });
 
   final TextGenerator _generator;
   final String _modelName;
+  final AnalysisEngine _engine;
   final _lexicon = ClinicalLexicon();
 
   static const _systemInstruction = '''
@@ -51,7 +57,7 @@ Regras:
       themes: _stringList(
         json['temas'],
       ).map(_lexicon.normalizeTheme).toSet().toList(),
-      engine: AnalysisEngine.gemma,
+      engine: _engine,
       modelName: _modelName,
     );
   }

@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../../controllers/gemma_model_controller.dart';
 import '../../controllers/settings_controller.dart';
 
-/// Shows whether the on-device Gemma model is ready to use.
+/// Shows whether the language model (on-device Gemma or hosted) is ready.
 class LanguageModelStatusChip extends StatelessWidget {
   const LanguageModelStatusChip({
     super.key,
@@ -27,7 +27,9 @@ class LanguageModelStatusChip extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     final (label, iconData, color) = !isEnabled
-        ? ('Gemma desativado', Icons.circle_outlined, colors.outline)
+        ? ('IA desativada', Icons.circle_outlined, colors.outline)
+        : gemmaModel.isRemote
+        ? ('IA na nuvem', Icons.cloud_done_outlined, Colors.green.shade600)
         : switch (gemmaModel.status) {
             GemmaModelStatus.checking => (
               'Verificando Gemma…',

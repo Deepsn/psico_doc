@@ -11,7 +11,7 @@ class EngineBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final isGemma = analysis.engine == AnalysisEngine.gemma;
+    final isGemma = analysis.engine.usesLanguageModel;
     final label = [analysis.engine.label, ?analysis.modelName].join(' · ');
 
     return Chip(

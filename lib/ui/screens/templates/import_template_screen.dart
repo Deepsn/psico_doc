@@ -8,7 +8,6 @@ import '../../../controllers/settings_controller.dart';
 import '../../../nlp/templates/gemma_template_generator.dart';
 import '../../../nlp/templates/template_importer.dart';
 import '../../../services/document_text_reader.dart';
-import '../../../services/on_device_gemma.dart';
 import '../../widgets/responsive_list_view.dart';
 import '../auth/auth_gate.dart';
 import 'template_editor_screen.dart';
@@ -37,7 +36,7 @@ class _ImportTemplateScreenState extends State<ImportTemplateScreen> {
 
   bool get _usesLanguageModel =>
       context.read<SettingsController>().settings.useLanguageModel &&
-      context.read<GemmaModelController>().isInstalled;
+      context.read<GemmaModelController>().isReady;
 
   Future<void> _pickFile() async {
     final messenger = ScaffoldMessenger.of(context);
@@ -65,10 +64,10 @@ class _ImportTemplateScreenState extends State<ImportTemplateScreen> {
   Future<void> _generate() async {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
-    final gemma = context.read<GemmaModelController>().gemma;
+    final languageModel = context.read<GemmaModelController>();
     final importer = TemplateImporter(
       languageModelGenerator: _usesLanguageModel
-          ? GemmaTemplateGenerator(gemma)
+          ? GemmaTemplateGenerator(languageModel.generator)
           : null,
     );
 
@@ -80,8 +79,8 @@ class _ImportTemplateScreenState extends State<ImportTemplateScreen> {
           (result.usedLanguageModel
               ? null
               : 'Modelo criado a partir da estrutura do documento, sem IA. '
-                    'Baixe o ${OnDeviceGemma.modelName} nas configurações '
-                    'para uma análise mais completa.');
+                    'Ative o modelo de IA nas configurações para uma análise '
+                    'mais completa.');
       if (notice != null) {
         messenger.showSnackBar(SnackBar(content: Text(notice)));
       }
@@ -105,9 +104,10 @@ class _ImportTemplateScreenState extends State<ImportTemplateScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final languageModel = context.watch<GemmaModelController>();
     final usesLanguageModel =
         context.watch<SettingsController>().settings.useLanguageModel &&
-        context.watch<GemmaModelController>().isInstalled;
+        languageModel.isReady;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Importar documento')),
@@ -119,9 +119,10 @@ class _ImportTemplateScreenState extends State<ImportTemplateScreen> {
             title: const Text('Criar modelo a partir de um documento'),
             subtitle: Text(
               usesLanguageModel
-                  ? 'O ${OnDeviceGemma.modelName} analisa a estrutura do '
-                        'documento no próprio dispositivo e sugere os campos '
-                        'do formulário. Dados pessoais são anonimizados antes.'
+                  ? 'O ${languageModel.modelName} analisa a estrutura do '
+                        'documento ${languageModel.isRemote ? 'na nuvem' : 'no próprio dispositivo'} '
+                        'e sugere os campos do formulário. Dados pessoais são '
+                        'anonimizados antes.'
                   : 'O modelo de IA não está ativo: os campos serão '
                         'identificados pela estrutura do documento (títulos, '
                         '"Rótulo:" e caixas de seleção).',

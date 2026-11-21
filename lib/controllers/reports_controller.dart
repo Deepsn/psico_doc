@@ -4,7 +4,7 @@ import '../models/analyzed_report.dart';
 import '../models/dashboard_summary.dart';
 import '../nlp/analysis_pipeline.dart';
 import '../nlp/semantic/gemma_semantic_analyzer.dart';
-import '../services/on_device_gemma.dart';
+import '../models/semantic_analysis.dart';
 import 'gemma_model_controller.dart';
 import 'settings_controller.dart';
 
@@ -64,17 +64,21 @@ class ReportsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// True when Gemma is enabled and its model is on the device.
+  /// True when the language model is enabled and ready: the hosted API is
+  /// configured, or Gemma is on the device.
   bool get usesLanguageModel =>
-      _settingsController.settings.useLanguageModel && _gemmaModel.isInstalled;
+      _settingsController.settings.useLanguageModel && _gemmaModel.isReady;
 
   AnalysisPipeline _buildPipeline() {
     if (!usesLanguageModel) return AnalysisPipeline();
 
     return AnalysisPipeline(
       languageModelAnalyzer: GemmaSemanticAnalyzer(
-        generator: _gemmaModel.gemma,
-        modelName: OnDeviceGemma.modelName,
+        generator: _gemmaModel.generator,
+        modelName: _gemmaModel.modelName,
+        engine: _gemmaModel.isRemote
+            ? AnalysisEngine.remote
+            : AnalysisEngine.gemma,
       ),
     );
   }

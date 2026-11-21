@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../controllers/auth_controller.dart';
 import '../../../controllers/gemma_model_controller.dart';
 import '../../../controllers/settings_controller.dart';
+import '../../../models/app_settings.dart';
 import '../../../services/on_device_gemma.dart';
 import '../../widgets/responsive_list_view.dart';
 import '../../widgets/section_card.dart';
@@ -27,14 +28,14 @@ class SettingsScreen extends StatelessWidget {
         maxContentWidth: 800,
         children: [
           SectionCard(
-            title: 'Modelo de linguagem (Gemma)',
+            title: 'Modelo de linguagem',
             icon: Icons.memory,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Usar Gemma na análise e sumarização'),
+                  title: const Text('Usar IA na análise e sumarização'),
                   subtitle: const Text(
                     'Desativado, o app usa apenas técnicas locais: regras, '
                     'TF-IDF e léxico clínico.',
@@ -44,8 +45,12 @@ class SettingsScreen extends StatelessWidget {
                     settings.copyWith(useLanguageModel: value),
                   ),
                 ),
-                const Divider(height: 32),
-                const _ModelManager(),
+                if (settings.useLanguageModel) ...[
+                  const Divider(height: 32),
+                  const _SourcePicker(),
+                  const SizedBox(height: 24),
+                  const _ModelManager(),
+                ],
               ],
             ),
           ),
@@ -78,6 +83,59 @@ class SettingsScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Lets the user choose between Gemma on the device and the cloud API.
+class _SourcePicker extends StatelessWidget {
+  const _SourcePicker();
+
+  @override
+  Widget build(BuildContext context) {
+    final settingsController = context.watch<SettingsController>();
+    final gemmaModel = context.watch<GemmaModelController>();
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Onde a IA é executada', style: theme.textTheme.titleSmall),
+        const SizedBox(height: 12),
+        SegmentedButton<LanguageModelSource>(
+          segments: [
+            const ButtonSegment(
+              value: LanguageModelSource.onDevice,
+              icon: Icon(Icons.phone_android),
+              label: Text('No dispositivo'),
+            ),
+            ButtonSegment(
+              value: LanguageModelSource.cloud,
+              icon: const Icon(Icons.cloud_outlined),
+              label: const Text('Na nuvem'),
+              enabled: gemmaModel.isRemoteAvailable,
+            ),
+          ],
+          selected: {
+            gemmaModel.isRemote
+                ? LanguageModelSource.cloud
+                : LanguageModelSource.onDevice,
+          },
+          onSelectionChanged: (selection) => settingsController.update(
+            settingsController.settings.copyWith(
+              languageModelSource: selection.single,
+            ),
+          ),
+        ),
+        if (!gemmaModel.isRemoteAvailable) ...[
+          const SizedBox(height: 8),
+          Text(
+            'Para usar a IA na nuvem, defina AI_API_URL, AI_API_KEY e '
+            'AI_MODEL no arquivo .env.',
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
+      ],
     );
   }
 }
@@ -118,6 +176,31 @@ class _ModelManager extends StatelessWidget {
   Widget build(BuildContext context) {
     final gemmaModel = context.watch<GemmaModelController>();
     final theme = Theme.of(context);
+
+    if (gemmaModel.isRemote) {
+      final remote = gemmaModel.remote!;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(remote.model, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 4),
+          Text(
+            'Executado na nuvem (${remote.host}), configurado em AI_API_URL '
+            'no arquivo .env. Os laudos são anonimizados antes do envio, mas '
+            'o texto anonimizado sai do dispositivo.',
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Icon(Icons.cloud_done_outlined, color: Colors.green.shade600),
+              const SizedBox(width: 12),
+              const Text('API configurada'),
+            ],
+          ),
+        ],
+      );
+    }
 
     final Widget statusAndAction = switch (gemmaModel.status) {
       GemmaModelStatus.checking => const LinearProgressIndicator(),

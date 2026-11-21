@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../models/analyzed_report.dart';
-import '../../../models/semantic_analysis.dart';
 import '../../formatters.dart';
 
 /// A report in a list: title, date, engine and its main symptoms.
@@ -38,7 +37,7 @@ class ReportListTile extends StatelessWidget {
         backgroundColor: colors.primaryContainer,
         foregroundColor: colors.onPrimaryContainer,
         child: Icon(
-          analysis.engine == AnalysisEngine.gemma
+          analysis.engine.usesLanguageModel
               ? Icons.auto_awesome
               : Icons.description_outlined,
         ),

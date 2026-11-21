@@ -3,12 +3,18 @@ enum AnalysisEngine {
   /// A Gemma model running on the device (flutter_edge_ai).
   gemma('Gemma (no dispositivo)'),
 
+  /// A hosted model reached through the API configured in `.env`.
+  remote('IA na nuvem'),
+
   /// Classical NLP only: TF-IDF extractive summary and clinical lexicons.
   local('Análise local (TF-IDF + léxico)');
 
   const AnalysisEngine(this.label);
 
   final String label;
+
+  /// True when a language model (on the device or hosted) wrote the analysis.
+  bool get usesLanguageModel => this != local;
 }
 
 /// Summary, key points, symptoms and themes of a report.
