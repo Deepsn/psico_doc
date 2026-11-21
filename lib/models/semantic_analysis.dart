@@ -3,7 +3,7 @@ enum AnalysisEngine {
 
   remote('IA na nuvem'),
 
-  local('Análise local (TF-IDF + léxico)');
+  local('Análise local');
 
   const AnalysisEngine(this.label);
 
@@ -23,6 +23,21 @@ class SemanticAnalysis {
     this.notice,
   });
 
+  factory SemanticAnalysis.fromJson(Map<String, dynamic> json) {
+    return SemanticAnalysis(
+      summary: json['summary'] as String,
+      keyPoints: [...(json['key_points'] as List).cast<String>()],
+      symptoms: [...(json['symptoms'] as List).cast<String>()],
+      themes: [...(json['themes'] as List).cast<String>()],
+      engine: AnalysisEngine.values.firstWhere(
+        (engine) => engine.name == json['engine'],
+        orElse: () => AnalysisEngine.local,
+      ),
+      modelName: json['model_name'] as String?,
+      notice: json['notice'] as String?,
+    );
+  }
+
   final String summary;
   final List<String> keyPoints;
   final List<String> symptoms;
@@ -41,4 +56,14 @@ class SemanticAnalysis {
     modelName: modelName,
     notice: notice,
   );
+
+  Map<String, dynamic> toJson() => {
+    'summary': summary,
+    'key_points': keyPoints,
+    'symptoms': symptoms,
+    'themes': themes,
+    'engine': engine.name,
+    'model_name': modelName,
+    'notice': notice,
+  };
 }

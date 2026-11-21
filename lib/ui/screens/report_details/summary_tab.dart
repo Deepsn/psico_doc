@@ -52,7 +52,10 @@ class SummaryTab extends StatelessWidget {
                   ('Idade', data.age ?? '—'),
                   ('Sessões', data.sessionCount?.toString() ?? '—'),
                   ('Testes', '${data.tests.length}'),
-                  ('Datas', '${data.dates.length}'),
+                  (
+                    'Período',
+                    formatPeriod(data.dates.map((date) => date.date)) ?? '—',
+                  ),
                 ],
               ),
             ),
@@ -95,13 +98,6 @@ class SummaryTab extends StatelessWidget {
                 ),
               ),
           ],
-        ),
-        Text(
-          'Analisado em ${formatDateTime(report.createdAt)} · '
-          '${report.wordCount} palavras · '
-          'processamento: ${formatDuration(report.processingTime)}',
-          style: theme.textTheme.bodySmall,
-          textAlign: TextAlign.center,
         ),
       ],
     );

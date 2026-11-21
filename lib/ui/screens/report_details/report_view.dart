@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../../controllers/reports_controller.dart';
 import '../../../models/analyzed_report.dart';
 import '../../formatters.dart';
-import '../../widgets/engine_badge.dart';
 import 'anonymized_text_tab.dart';
 import 'privacy_tab.dart';
 import 'structured_data_tab.dart';
@@ -33,8 +32,45 @@ Future<bool> confirmDeleteReport(
     ),
   );
   if (confirmed != true || !context.mounted) return false;
-  context.read<ReportsController>().remove(report);
-  return true;
+  final error = await context.read<ReportsController>().remove(report);
+  if (error != null && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+  }
+  return error == null;
+}
+
+Future<void> confirmPublishReport(
+  BuildContext context,
+  AnalyzedReport report,
+) async {
+  final reports = context.read<ReportsController>();
+  final republishing = reports.isPublished(report);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(republishing ? 'Atualizar na nuvem?' : 'Publicar na nuvem?'),
+      content: const Text(
+        'Apenas o texto anonimizado e os resultados da análise serão '
+        'enviados para a sua conta. O texto original não sai do dispositivo.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(republishing ? 'Atualizar' : 'Publicar'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
+  final error = await reports.publish(report);
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text(error ?? 'Laudo publicado na nuvem')));
 }
 
 String reportFeedbackAsText(AnalyzedReport report) {
@@ -143,9 +179,12 @@ class _ReportHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final summaryWords = report.semanticAnalysis.summary
-        .split(RegExp(r'\s+'))
-        .length;
+    final data = report.structuredData;
+    final sessionCount = data.sessionCount;
+    final testCount = data.tests.length;
+    final symptomCount = report.semanticAnalysis.symptoms.length;
+    final period = formatPeriod(data.dates.map((date) => date.date));
+    final reports = context.watch<ReportsController>();
 
     final actions = Wrap(
       spacing: 8,
@@ -156,6 +195,7 @@ class _ReportHeader extends StatelessWidget {
           icon: const Icon(Icons.copy_all_outlined),
           label: const Text('Copiar resultado'),
         ),
+        if (reports.canPublish) _PublishButton(report: report),
         if (onDelete case final onDelete?)
           OutlinedButton.icon(
             onPressed: onDelete,
@@ -199,23 +239,36 @@ class _ReportHeader extends StatelessWidget {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              EngineBadge(analysis: report.semanticAnalysis),
-              _MetaPill(
-                icon: Icons.notes,
-                label: '${report.wordCount} palavras → $summaryWords no resumo',
-              ),
-              _MetaPill(
-                icon: Icons.timer_outlined,
-                label:
-                    '${formatDuration(report.estimatedReadingTimeSaved)} '
-                    'de leitura poupados',
-              ),
-              _MetaPill(
-                icon: Icons.shield_outlined,
-                label:
-                    '${report.anonymization.totalOccurrences} '
-                    'dados anonimizados',
-              ),
+              if (data.age case final age?)
+                _MetaPill(icon: Icons.person_outline, label: 'Idade: $age'),
+              if (sessionCount != null)
+                _MetaPill(
+                  icon: Icons.groups_outlined,
+                  label: _plural(sessionCount, 'sessão', 'sessões'),
+                ),
+              if (testCount > 0)
+                _MetaPill(
+                  icon: Icons.assignment_outlined,
+                  label: _plural(
+                    testCount,
+                    'teste aplicado',
+                    'testes aplicados',
+                  ),
+                ),
+              if (symptomCount > 0)
+                _MetaPill(
+                  icon: Icons.monitor_heart_outlined,
+                  label: _plural(
+                    symptomCount,
+                    'sintoma identificado',
+                    'sintomas identificados',
+                  ),
+                ),
+              if (period != null)
+                _MetaPill(
+                  icon: Icons.date_range_outlined,
+                  label: 'Período: $period',
+                ),
             ],
           ),
         ],
@@ -223,6 +276,40 @@ class _ReportHeader extends StatelessWidget {
     );
   }
 }
+
+class _PublishButton extends StatelessWidget {
+  const _PublishButton({required this.report});
+
+  final AnalyzedReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    final reports = context.watch<ReportsController>();
+
+    if (reports.isPublishing(report)) {
+      return OutlinedButton.icon(
+        onPressed: null,
+        icon: const SizedBox.square(
+          dimension: 18,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+        label: const Text('Publicando…'),
+      );
+    }
+
+    final published = reports.isPublished(report);
+    return OutlinedButton.icon(
+      onPressed: () => confirmPublishReport(context, report),
+      icon: Icon(
+        published ? Icons.cloud_done_outlined : Icons.cloud_upload_outlined,
+      ),
+      label: Text(published ? 'Atualizar na nuvem' : 'Publicar na nuvem'),
+    );
+  }
+}
+
+String _plural(int count, String singular, String plural) =>
+    '$count ${count == 1 ? singular : plural}';
 
 class _MetaPill extends StatelessWidget {
   const _MetaPill({required this.icon, required this.label});

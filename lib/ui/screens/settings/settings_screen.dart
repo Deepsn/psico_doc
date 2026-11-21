@@ -37,8 +37,8 @@ class SettingsScreen extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Usar IA na análise e sumarização'),
                   subtitle: const Text(
-                    'Desativado, o app usa apenas técnicas locais: regras, '
-                    'TF-IDF e léxico clínico.',
+                    'Desativado, o resumo é montado a partir das frases mais '
+                    'relevantes do laudo e de um vocabulário clínico, sem IA.',
                   ),
                   value: settings.useLanguageModel,
                   onChanged: (value) => settingsController.update(
@@ -175,24 +175,14 @@ class _ModelManager extends StatelessWidget {
     final theme = Theme.of(context);
 
     if (gemmaModel.isRemote) {
-      final remote = gemmaModel.remote!;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(remote.model, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 4),
-          Text(
-            'Executado na nuvem (${remote.host}), configurado em AI_API_URL '
-            'no arquivo .env. Os laudos são anonimizados antes do envio, mas '
-            'o texto anonimizado sai do dispositivo.',
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 16),
           Row(
             children: [
               Icon(Icons.cloud_done_outlined, color: Colors.green.shade600),
               const SizedBox(width: 12),
-              const Text('API configurada'),
+              const Text('Modelo configurado'),
             ],
           ),
         ],
@@ -259,15 +249,6 @@ class _ModelManager extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(OnDeviceGemma.modelName, style: theme.textTheme.titleSmall),
-        const SizedBox(height: 4),
-        Text(
-          'Executado no próprio dispositivo (LiteRT-LM): o texto dos laudos '
-          'não é enviado a nenhum servidor. O download é feito uma única vez '
-          '(${OnDeviceGemma.downloadSize}); prefira uma rede Wi-Fi. No '
-          'Android, permita as notificações: o download continua com uma '
-          'notificação de progresso, mesmo fora do app.',
-          style: theme.textTheme.bodyMedium,
-        ),
         const SizedBox(height: 16),
         statusAndAction,
       ],

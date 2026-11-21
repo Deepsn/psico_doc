@@ -10,6 +10,7 @@ import 'controllers/settings_controller.dart';
 import 'controllers/templates_controller.dart';
 import 'services/on_device_gemma.dart';
 import 'services/remote_language_model.dart';
+import 'services/report_cloud_storage.dart';
 import 'services/settings_storage.dart';
 import 'services/template_storage.dart';
 
@@ -42,6 +43,7 @@ Future<void> main() async {
       settingsController: settingsController,
       gemmaModelController: gemmaModelController,
       templatesController: templatesController,
+      reportCloudStorage: ReportCloudStorage(Supabase.instance.client),
     ),
   );
 }

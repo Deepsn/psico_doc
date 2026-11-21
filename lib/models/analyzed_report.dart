@@ -14,7 +14,24 @@ class AnalyzedReport {
     required this.processingTime,
   });
 
-  static const _wordsPerMinute = 200;
+  factory AnalyzedReport.fromJson(Map<String, dynamic> json) {
+    return AnalyzedReport(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      createdAt: DateTime.parse(json['analyzed_at'] as String).toLocal(),
+      anonymization: AnonymizationResult.fromJson(
+        json['anonymization'] as Map<String, dynamic>,
+      ),
+      structuredData: StructuredData.fromJson(
+        json['structured_data'] as Map<String, dynamic>,
+      ),
+      semanticAnalysis: SemanticAnalysis.fromJson(
+        json['semantic_analysis'] as Map<String, dynamic>,
+      ),
+      wordCount: json['word_count'] as int,
+      processingTime: Duration(milliseconds: json['processing_ms'] as int),
+    );
+  }
 
   final String id;
   final String title;
@@ -27,9 +44,14 @@ class AnalyzedReport {
 
   String get anonymizedText => anonymization.text;
 
-  Duration get estimatedReadingTimeSaved {
-    final summaryWords = semanticAnalysis.summary.split(RegExp(r'\s+')).length;
-    final savedWords = (wordCount - summaryWords).clamp(0, wordCount);
-    return Duration(seconds: (savedWords * 60 / _wordsPerMinute).round());
-  }
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'analyzed_at': createdAt.toUtc().toIso8601String(),
+    'anonymization': anonymization.toJson(),
+    'structured_data': structuredData.toJson(),
+    'semantic_analysis': semanticAnalysis.toJson(),
+    'word_count': wordCount,
+    'processing_ms': processingTime.inMilliseconds,
+  };
 }

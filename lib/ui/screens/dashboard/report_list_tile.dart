@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../../controllers/reports_controller.dart';
 import '../../../models/analyzed_report.dart';
 import '../../formatters.dart';
 
@@ -24,6 +26,9 @@ class ReportListTile extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final symptoms = analysis.symptoms.take(_maxSymptoms).toList();
+    final published = context.select<ReportsController, bool>(
+      (reports) => reports.isPublished(report),
+    );
 
     return ListTile(
       selected: selected,
@@ -54,7 +59,18 @@ class ReportListTile extends StatelessWidget {
             ),
         ],
       ),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          if (published)
+            Tooltip(
+              message: 'Publicado na nuvem',
+              child: Icon(Icons.cloud_done_outlined, color: colors.primary),
+            ),
+          const Icon(Icons.chevron_right),
+        ],
+      ),
       onTap: onTap,
     );
   }

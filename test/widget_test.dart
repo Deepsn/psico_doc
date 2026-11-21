@@ -72,7 +72,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Resumo'), findsWidgets);
-    expect(find.textContaining('Análise local'), findsOneWidget);
+    expect(find.text('Idade: 34 anos'), findsOneWidget);
+    expect(find.text('6 sessões'), findsOneWidget);
+    expect(find.text('Período: 02/2024 a 03/2024'), findsOneWidget);
     final anxietyChip = find.text('Ansiedade');
     await tester.scrollUntilVisible(
       anxietyChip,
@@ -120,7 +122,9 @@ void main() {
       find.widgetWithText(ListTile, sampleReports.first.title),
       findsOneWidget,
     );
-    expect(find.textContaining('Análise local'), findsOneWidget);
+    expect(find.text('Idade: 34 anos'), findsOneWidget);
+    expect(find.text('6 sessões'), findsOneWidget);
+    expect(find.text('Período: 02/2024 a 03/2024'), findsOneWidget);
 
     await tester.tap(find.text('Excluir'));
     await tester.pumpAndSettle();

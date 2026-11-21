@@ -3,27 +3,30 @@ import 'analyzed_report.dart';
 class DashboardSummary {
   const DashboardSummary({
     required this.reportCount,
-    required this.anonymizedItemCount,
+    required this.recentReportCount,
+    required this.sessionCount,
     required this.testCount,
-    required this.readingTimeSaved,
     required this.topSymptoms,
     required this.topThemes,
   });
 
-  factory DashboardSummary.fromReports(List<AnalyzedReport> reports) {
+  factory DashboardSummary.fromReports(
+    List<AnalyzedReport> reports, {
+    DateTime? now,
+  }) {
+    final recentSince = (now ?? DateTime.now()).subtract(recentPeriod);
     return DashboardSummary(
       reportCount: reports.length,
-      anonymizedItemCount: reports.fold(
+      recentReportCount: reports
+          .where((report) => report.createdAt.isAfter(recentSince))
+          .length,
+      sessionCount: reports.fold(
         0,
-        (sum, report) => sum + report.anonymization.totalOccurrences,
+        (sum, report) => sum + (report.structuredData.sessionCount ?? 0),
       ),
       testCount: reports.fold(
         0,
         (sum, report) => sum + report.structuredData.tests.length,
-      ),
-      readingTimeSaved: reports.fold(
-        Duration.zero,
-        (sum, report) => sum + report.estimatedReadingTimeSaved,
       ),
       topSymptoms: _countReportsPerTerm(
         reports.map((report) => report.semanticAnalysis.symptoms),
@@ -36,10 +39,14 @@ class DashboardSummary {
 
   static const _maxRankedTerms = 6;
 
+  static const recentPeriod = Duration(days: 7);
+
   final int reportCount;
-  final int anonymizedItemCount;
+
+  final int recentReportCount;
+
+  final int sessionCount;
   final int testCount;
-  final Duration readingTimeSaved;
 
   final List<MapEntry<String, int>> topSymptoms;
   final List<MapEntry<String, int>> topThemes;

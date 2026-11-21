@@ -147,8 +147,7 @@ class _Welcome extends StatelessWidget {
             Text('Bem-vindo(a) de volta', style: theme.textTheme.headlineSmall),
             Text(
               '${formatDate(DateTime.now())} · '
-              '$count ${count == 1 ? 'laudo analisado' : 'laudos analisados'} '
-              'nesta sessão',
+              '$count ${count == 1 ? 'laudo analisado' : 'laudos analisados'}',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -276,8 +275,9 @@ class _EmptyDashboard extends StatelessWidget {
     ),
     (
       Icons.shield_outlined,
-      'Anonimização',
-      'Dados pessoais são trocados por marcadores antes da análise.',
+      'Privacidade',
+      'Nomes, documentos e contatos do paciente são ocultados antes da '
+          'análise.',
     ),
     (
       Icons.summarize_outlined,
@@ -311,8 +311,8 @@ class _EmptyDashboard extends StatelessWidget {
               const SizedBox(height: 8),
               const Text(
                 'Cole o texto de um laudo ou prontuário psicológico para '
-                'anonimizar dados pessoais, extrair informações estruturadas '
-                'e gerar um resumo.',
+                'obter um resumo com sintomas, testes aplicados e datas '
+                'importantes, com os dados pessoais do paciente protegidos.',
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
@@ -378,24 +378,22 @@ class _Indicators extends StatelessWidget {
         label: 'Laudos analisados',
       ),
       StatCard(
-        icon: Icons.shield_outlined,
-        value: '${summary.anonymizedItemCount}',
-        label: 'Dados anonimizados',
-        tooltip: 'Ocorrências de dados pessoais substituídas por marcadores',
+        icon: Icons.event_available_outlined,
+        value: '${summary.recentReportCount}',
+        label: 'Nos últimos 7 dias',
+        tooltip: 'Laudos analisados na última semana',
+      ),
+      StatCard(
+        icon: Icons.groups_outlined,
+        value: '${summary.sessionCount}',
+        label: 'Sessões registradas',
+        tooltip: 'Total de sessões de atendimento citadas nos laudos',
       ),
       StatCard(
         icon: Icons.assignment_outlined,
         value: '${summary.testCount}',
-        label: 'Testes identificados',
-        tooltip: 'Testes psicológicos encontrados nos laudos',
-      ),
-      StatCard(
-        icon: Icons.timer_outlined,
-        value: formatDuration(summary.readingTimeSaved),
-        label: 'Leitura poupada',
-        tooltip:
-            'Estimativa: palavras dos laudos menos palavras dos resumos, '
-            'a 200 palavras por minuto',
+        label: 'Testes aplicados',
+        tooltip: 'Testes psicológicos citados nos laudos',
       ),
     ];
 

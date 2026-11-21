@@ -6,6 +6,7 @@ import 'controllers/gemma_model_controller.dart';
 import 'controllers/reports_controller.dart';
 import 'controllers/settings_controller.dart';
 import 'controllers/templates_controller.dart';
+import 'services/report_cloud_storage.dart';
 import 'ui/screens/auth/auth_gate.dart';
 import 'ui/theme/app_theme.dart';
 
@@ -16,12 +17,14 @@ class PsicoSinteseApp extends StatelessWidget {
     required this.settingsController,
     required this.gemmaModelController,
     required this.templatesController,
+    this.reportCloudStorage,
   });
 
   final AuthController authController;
   final SettingsController settingsController;
   final GemmaModelController gemmaModelController;
   final TemplatesController templatesController;
+  final ReportCloudStorage? reportCloudStorage;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +38,7 @@ class PsicoSinteseApp extends StatelessWidget {
           create: (_) => ReportsController(
             settings: settingsController,
             gemmaModel: gemmaModelController,
+            cloud: reportCloudStorage,
           ),
         ),
       ],

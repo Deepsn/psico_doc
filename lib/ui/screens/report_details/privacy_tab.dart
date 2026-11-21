@@ -24,19 +24,20 @@ class PrivacyTab extends StatelessWidget {
         SectionCard(
           title: 'Proteção de dados',
           icon: Icons.shield_outlined,
-          child: Text(
-            '${anonymization.totalOccurrences} ocorrências de dados pessoais '
-            'foram substituídas por marcadores antes da análise. Os valores '
-            'originais não são armazenados nem enviados ao modelo de '
-            'linguagem. Dados de saúde são dados pessoais sensíveis segundo '
-            'a LGPD (Lei nº 13.709/2018).',
+          child: const Text(
+            'Antes da análise, nomes, documentos, endereços e contatos do '
+            'paciente são ocultados e trocados por identificadores genéricos '
+            '(por exemplo, [NOME_1]). As informações originais não são '
+            'guardadas nem enviadas à IA. Dados de saúde '
+            'são considerados dados pessoais sensíveis pela LGPD '
+            '(Lei nº 13.709/2018).',
           ),
         ),
         SectionCard(
-          title: 'Dados anonimizados por tipo',
+          title: 'Informações ocultadas',
           icon: Icons.category_outlined,
           child: entitiesByType.isEmpty
-              ? const Text('Nenhum dado pessoal foi identificado.')
+              ? const Text('Nenhum dado pessoal do paciente foi encontrado.')
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -47,15 +48,17 @@ class PrivacyTab extends StatelessWidget {
                 ),
         ),
         const SectionCard(
-          title: 'Limitações',
+          title: 'Antes de compartilhar',
           icon: Icons.warning_amber_rounded,
           child: BulletList(
             items: [
-              'Expressões regulares dependem de padrões conhecidos e podem '
-                  'não reconhecer formatos inesperados.',
-              'O reconhecimento de nomes (NER) baseado em regras pode falhar '
-                  'em textos informais ou ambíguos.',
-              'Revise o texto anonimizado antes de compartilhá-lo.',
+              'A ocultação é automática e pode deixar passar dados escritos '
+                  'de forma incomum (abreviações, apelidos, erros de '
+                  'digitação).',
+              'Nomes de familiares, escolas ou locais citados no relato '
+                  'podem não ser reconhecidos.',
+              'Releia a aba "Texto anonimizado" antes de compartilhar o '
+                  'conteúdo com outros profissionais.',
             ],
           ),
         ),
@@ -87,7 +90,10 @@ class _EntityTypeRow extends StatelessWidget {
             children: [
               for (final entity in entities)
                 Chip(
-                  label: Text('${entity.placeholder} × ${entity.occurrences}'),
+                  label: Text(
+                    '${entity.placeholder} · '
+                    '${entity.occurrences == 1 ? '1 vez' : '${entity.occurrences} vezes'}',
+                  ),
                   visualDensity: VisualDensity.compact,
                 ),
             ],

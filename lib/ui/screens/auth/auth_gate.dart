@@ -23,6 +23,7 @@ class _AuthGateState extends State<AuthGate> {
     _auth = context.read<AuthController>();
     _wasSignedIn = _auth.status == AuthStatus.signedIn;
     _auth.addListener(_onAuthChanged);
+    if (_wasSignedIn) context.read<ReportsController>().loadPublished();
   }
 
   @override
@@ -36,6 +37,8 @@ class _AuthGateState extends State<AuthGate> {
     if (_wasSignedIn && !signedIn && mounted) {
       Navigator.of(context).popUntil((route) => route.isFirst);
       context.read<ReportsController>().clear();
+    } else if (!_wasSignedIn && signedIn && mounted) {
+      context.read<ReportsController>().loadPublished();
     }
     _wasSignedIn = signedIn;
   }

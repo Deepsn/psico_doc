@@ -35,9 +35,16 @@ class StructuredDataTab extends StatelessWidget {
                     label: 'Sessões registradas',
                     value: data.sessionCount?.toString() ?? '—',
                   ),
-                  _InfoItem(label: 'Seções', value: '${data.sections.length}'),
-                  _InfoItem(label: 'Datas', value: '${data.dates.length}'),
-                  _InfoItem(label: 'Palavras', value: '${report.wordCount}'),
+                  _InfoItem(
+                    label: 'Testes aplicados',
+                    value: '${data.tests.length}',
+                  ),
+                  _InfoItem(
+                    label: 'Período',
+                    value:
+                        formatPeriod(data.dates.map((date) => date.date)) ??
+                        '—',
+                  ),
                 ],
               ),
             ),

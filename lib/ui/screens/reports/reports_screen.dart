@@ -72,7 +72,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Laudos'),
-        actions: const [AccountMenuButton(), SizedBox(width: 8)],
+        actions: const [
+          CloudSyncButton(),
+          AccountMenuButton(),
+          SizedBox(width: 8),
+        ],
       ),
       body: !sideBySide
           ? list
@@ -203,6 +207,36 @@ class _NoSelection extends StatelessWidget {
             style: theme.textTheme.titleMedium,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class CloudSyncButton extends StatelessWidget {
+  const CloudSyncButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final reports = context.watch<ReportsController>();
+    if (!reports.canPublish) return const SizedBox.shrink();
+
+    if (reports.isSyncing) {
+      return const Padding(
+        padding: EdgeInsets.all(12),
+        child: SizedBox.square(
+          dimension: 24,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+
+    final error = reports.syncError;
+    return IconButton(
+      tooltip: error ?? 'Sincronizar laudos publicados',
+      onPressed: reports.loadPublished,
+      icon: Icon(
+        error != null ? Icons.cloud_off_outlined : Icons.cloud_sync_outlined,
+        color: error != null ? Theme.of(context).colorScheme.error : null,
       ),
     );
   }
