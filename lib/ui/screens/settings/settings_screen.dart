@@ -78,7 +78,7 @@ class SettingsScreen extends StatelessWidget {
             title: 'Sobre',
             icon: Icons.info_outline,
             child: Text(
-              "PsicoSíntese é um protótipo de aplicativo para auxiliar psicólogos a escrever laudos clínicos. Ele não substitui o julgamento profissional e não deve ser usado como única fonte de informação.",
+              "PsicoDoc é um protótipo de aplicativo para auxiliar psicólogos a escrever laudos clínicos. Ele não substitui o julgamento profissional e não deve ser usado como única fonte de informação.",
             ),
           ),
         ],
@@ -151,7 +151,7 @@ class _ModelManager extends StatelessWidget {
       builder: (context) => AlertDialog(
         title: const Text('Remover modelo?'),
         content: const Text(
-          'O arquivo será apagado do dispositivo. Para usar o Gemma de novo, '
+          'O arquivo será apagado do dispositivo. Para usar a IA no dispositivo de novo, '
           'será preciso baixá-lo outra vez.',
         ),
         actions: [
@@ -248,7 +248,7 @@ class _ModelManager extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(OnDeviceGemma.modelName, style: theme.textTheme.titleSmall),
+        Text('Modelo no dispositivo', style: theme.textTheme.titleSmall),
         const SizedBox(height: 16),
         statusAndAction,
       ],

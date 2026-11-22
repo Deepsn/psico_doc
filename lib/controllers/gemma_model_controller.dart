@@ -50,7 +50,7 @@ class GemmaModelController extends ChangeNotifier {
     } catch (error) {
       _setStatus(
         GemmaModelStatus.failed,
-        'O Gemma não está disponível neste dispositivo: $error',
+        'A IA no dispositivo não está disponível neste dispositivo: $error',
       );
     }
   }

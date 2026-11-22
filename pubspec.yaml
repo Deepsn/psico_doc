@@ -1,4 +1,4 @@
-name: psico_sintese
+name: psico_doc
 description: "Análise, anonimização e sumarização de laudos psicológicos com PLN."
 publish_to: "none"
 
@@ -34,3 +34,4 @@ flutter:
   uses-material-design: true
   assets:
     - .env
+    - assets/images/logo.jpeg

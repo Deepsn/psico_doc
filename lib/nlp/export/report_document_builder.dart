@@ -87,10 +87,7 @@ class ReportDocumentBuilder {
               ReportDocumentField(label: 'Sessões', value: '$sessions'),
             if (period != null)
               ReportDocumentField(label: 'Período', value: period),
-            ReportDocumentField(
-              label: 'Análise',
-              value: [analysis.engine.label, ?analysis.modelName].join(' – '),
-            ),
+            ReportDocumentField(label: 'Análise', value: analysis.engine.label),
           ],
         ),
         ReportDocumentSection(
@@ -182,7 +179,7 @@ class ReportDocumentBuilder {
   }
 
   String _footer(DateTime generatedAt) =>
-      'Documento gerado pelo PsicoSíntese em ${formatDate(generatedAt)}. '
+      'Documento gerado pelo PsicoDoc em ${formatDate(generatedAt)}. '
       'Dados pessoais foram substituídos por marcadores. Ferramenta de apoio: '
       'revise o conteúdo antes de qualquer uso clínico.';
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:psico_sintese/controllers/supabase_controller.dart';
+import 'package:psico_doc/controllers/supabase_controller.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
@@ -38,7 +38,7 @@ Future<void> main() async {
   await gemmaModelController.initialize();
 
   runApp(
-    PsicoSinteseApp(
+    PsicoDocApp(
       authController: authController,
       settingsController: settingsController,
       gemmaModelController: gemmaModelController,

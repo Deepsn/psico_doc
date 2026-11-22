@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:psico_sintese/nlp/preprocessing/document_segmenter.dart';
-import 'package:psico_sintese/nlp/preprocessing/text_preprocessor.dart';
+import 'package:psico_doc/nlp/preprocessing/document_segmenter.dart';
+import 'package:psico_doc/nlp/preprocessing/text_preprocessor.dart';
 
 void main() {
   group('TextPreprocessor', () {

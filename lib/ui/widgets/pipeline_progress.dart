@@ -29,7 +29,7 @@ class PipelineProgress extends StatelessWidget {
             title: Text(stage.title),
             subtitle: Text(
               stage == PipelineStage.semanticAnalysis && usesLanguageModel
-                  ? '${stage.description} com Gemma no dispositivo – '
+                  ? '${stage.description} com IA – '
                         'pode levar alguns minutos'
                   : stage.description,
             ),

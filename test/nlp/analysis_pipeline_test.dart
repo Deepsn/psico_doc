@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:psico_sintese/data/sample_reports.dart';
-import 'package:psico_sintese/models/segmented_document.dart';
-import 'package:psico_sintese/models/semantic_analysis.dart';
-import 'package:psico_sintese/nlp/analysis_pipeline.dart';
-import 'package:psico_sintese/nlp/semantic/semantic_analyzer.dart';
+import 'package:psico_doc/data/sample_reports.dart';
+import 'package:psico_doc/models/segmented_document.dart';
+import 'package:psico_doc/models/semantic_analysis.dart';
+import 'package:psico_doc/nlp/analysis_pipeline.dart';
+import 'package:psico_doc/nlp/semantic/semantic_analyzer.dart';
 
 class FakeLanguageModel implements SemanticAnalyzer {
   FakeLanguageModel({this.fails = false});

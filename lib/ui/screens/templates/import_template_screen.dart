@@ -116,7 +116,7 @@ class _ImportTemplateScreenState extends State<ImportTemplateScreen> {
             title: const Text('Criar modelo a partir de um documento'),
             subtitle: Text(
               usesLanguageModel
-                  ? 'O ${languageModel.modelName} analisa a estrutura do '
+                  ? 'A IA analisa a estrutura do '
                         'documento ${languageModel.isRemote ? 'na nuvem' : 'no próprio dispositivo'} '
                         'e sugere os campos do formulário. Dados pessoais são '
                         'anonimizados antes.'

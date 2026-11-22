@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:psico_sintese/models/semantic_analysis.dart';
-import 'package:psico_sintese/nlp/preprocessing/document_segmenter.dart';
-import 'package:psico_sintese/nlp/semantic/gemma_semantic_analyzer.dart';
-import 'package:psico_sintese/nlp/semantic/text_generator.dart';
+import 'package:psico_doc/models/semantic_analysis.dart';
+import 'package:psico_doc/nlp/preprocessing/document_segmenter.dart';
+import 'package:psico_doc/nlp/semantic/gemma_semantic_analyzer.dart';
+import 'package:psico_doc/nlp/semantic/text_generator.dart';
 
 class FakeGenerator implements TextGenerator {
   FakeGenerator(this.reply);

@@ -1,6 +1,6 @@
 {
-    "name": "psico_sintese",
-    "short_name": "psico_sintese",
+    "name": "PsicoDoc",
+    "short_name": "PsicoDoc",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

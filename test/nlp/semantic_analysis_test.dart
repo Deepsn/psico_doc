@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:psico_sintese/models/semantic_analysis.dart';
-import 'package:psico_sintese/nlp/preprocessing/document_segmenter.dart';
-import 'package:psico_sintese/nlp/semantic/clinical_lexicon.dart';
-import 'package:psico_sintese/nlp/semantic/extractive_summarizer.dart';
-import 'package:psico_sintese/nlp/semantic/local_semantic_analyzer.dart';
+import 'package:psico_doc/models/semantic_analysis.dart';
+import 'package:psico_doc/nlp/preprocessing/document_segmenter.dart';
+import 'package:psico_doc/nlp/semantic/clinical_lexicon.dart';
+import 'package:psico_doc/nlp/semantic/extractive_summarizer.dart';
+import 'package:psico_doc/nlp/semantic/local_semantic_analyzer.dart';
 
 void main() {
   group('ClinicalLexicon', () {

@@ -27,6 +27,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
   ReportTemplate? _selectedTemplate;
   final Map<String, TextEditingController> _fieldControllers = {};
   final Map<String, dynamic> _fieldValues = {};
+  int _formGeneration = 0;
 
   @override
   void dispose() {
@@ -54,9 +55,13 @@ class _NewReportScreenState extends State<NewReportScreen> {
     }
 
     _clearForm();
-    setState(() => _selectedTemplate = template);
+    final today = formatDate(DateTime.now());
+    setState(() {
+      _selectedTemplate = template;
+      _applyDefaults(template, today: today);
+    });
     if (!template.isForm) {
-      _textController.text = template.fill(today: formatDate(DateTime.now()));
+      _textController.text = template.fill(today: today);
     }
     if (_titleController.text.trim().isEmpty) {
       _titleController.text = template.name;
@@ -70,6 +75,25 @@ class _NewReportScreenState extends State<NewReportScreen> {
     _fieldControllers.clear();
     _fieldValues.clear();
     _textController.clear();
+    _formGeneration++;
+  }
+
+  void _applyDefaults(ReportTemplate template, {required String today}) {
+    for (final field in template.fields) {
+      switch (field.type) {
+        case ReportFieldType.text:
+        case ReportFieldType.multiline:
+        case ReportFieldType.date:
+          _controllerFor(field).text = field.defaultText(today: today);
+        case ReportFieldType.dropdown:
+        case ReportFieldType.singleChoice:
+          final option = field.defaultText(today: today);
+          if (field.options.contains(option)) _fieldValues[field.id] = option;
+        case ReportFieldType.multiChoice:
+          final options = field.defaultOptions;
+          if (options.isNotEmpty) _fieldValues[field.id] = options;
+      }
+    }
   }
 
   TextEditingController _controllerFor(ReportTemplateField field) {
@@ -310,7 +334,10 @@ class _NewReportScreenState extends State<NewReportScreen> {
             ),
             if (_selectedTemplate?.isForm ?? false)
               for (final field in _selectedTemplate!.fields)
-                _buildTemplateField(field)
+                KeyedSubtree(
+                  key: ValueKey('$_formGeneration/${field.id}'),
+                  child: _buildTemplateField(field),
+                )
             else
               TextField(
                 controller: _titleController,

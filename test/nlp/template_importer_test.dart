@@ -4,12 +4,12 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:psico_sintese/models/report_template.dart';
-import 'package:psico_sintese/nlp/semantic/text_generator.dart';
-import 'package:psico_sintese/nlp/templates/gemma_template_generator.dart';
-import 'package:psico_sintese/nlp/templates/local_template_generator.dart';
-import 'package:psico_sintese/nlp/templates/template_importer.dart';
-import 'package:psico_sintese/services/document_text_reader.dart';
+import 'package:psico_doc/models/report_template.dart';
+import 'package:psico_doc/nlp/semantic/text_generator.dart';
+import 'package:psico_doc/nlp/templates/gemma_template_generator.dart';
+import 'package:psico_doc/nlp/templates/local_template_generator.dart';
+import 'package:psico_doc/nlp/templates/template_importer.dart';
+import 'package:psico_doc/services/document_text_reader.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 
 class FakeGenerator implements TextGenerator {
@@ -127,7 +127,7 @@ void main() {
       ).import(_document);
 
       expect(result.usedLanguageModel, isFalse);
-      expect(result.notice, contains('Gemma'));
+      expect(result.notice, contains('A IA não pôde ser usada'));
       expect(result.template.fields, isNotEmpty);
     });
   });

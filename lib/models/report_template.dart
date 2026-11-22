@@ -14,6 +14,7 @@ class ReportTemplateField {
     required this.type,
     this.options = const [],
     this.required = false,
+    this.defaultValue = '',
   });
 
   factory ReportTemplateField.fromJson(Map<String, dynamic> json) {
@@ -29,6 +30,7 @@ class ReportTemplateField {
           option as String,
       ],
       required: json['required'] as bool? ?? false,
+      defaultValue: json['defaultValue'] as String? ?? '',
     );
   }
 
@@ -38,12 +40,25 @@ class ReportTemplateField {
   final List<String> options;
   final bool required;
 
+  /// Multi-choice fields list their default options separated by commas, and
+  /// [ReportTemplate.todayToken] is replaced by the current date.
+  final String defaultValue;
+
+  String defaultText({required String today}) =>
+      defaultValue.replaceAll(ReportTemplate.todayToken, today).trim();
+
+  List<String> get defaultOptions => [
+    for (final option in defaultValue.split(','))
+      if (options.contains(option.trim())) option.trim(),
+  ];
+
   ReportTemplateField copyWith({
     String? id,
     String? label,
     ReportFieldType? type,
     List<String>? options,
     bool? required,
+    String? defaultValue,
   }) {
     return ReportTemplateField(
       id: id ?? this.id,
@@ -51,6 +66,7 @@ class ReportTemplateField {
       type: type ?? this.type,
       options: options ?? this.options,
       required: required ?? this.required,
+      defaultValue: defaultValue ?? this.defaultValue,
     );
   }
 
@@ -60,6 +76,7 @@ class ReportTemplateField {
     'type': type.name,
     'options': options,
     'required': required,
+    'defaultValue': defaultValue,
   };
 }
 

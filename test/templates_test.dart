@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:psico_sintese/controllers/templates_controller.dart';
-import 'package:psico_sintese/data/default_templates.dart';
-import 'package:psico_sintese/models/report_template.dart';
-import 'package:psico_sintese/nlp/preprocessing/document_segmenter.dart';
-import 'package:psico_sintese/services/template_storage.dart';
+import 'package:psico_doc/controllers/templates_controller.dart';
+import 'package:psico_doc/data/default_templates.dart';
+import 'package:psico_doc/models/report_template.dart';
+import 'package:psico_doc/nlp/preprocessing/document_segmenter.dart';
+import 'package:psico_doc/services/template_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -62,6 +62,39 @@ void main() {
     );
 
     expect(template.fill(today: '09/10/2026'), 'Sessão de 09/10/2026');
+  });
+
+  test('field default values survive serialization and resolve tokens', () {
+    const field = ReportTemplateField(
+      id: 'f',
+      label: 'Data',
+      type: ReportFieldType.date,
+      defaultValue: '{data}',
+    );
+    final restored = ReportTemplateField.fromJson(field.toJson());
+
+    expect(restored.defaultValue, '{data}');
+    expect(restored.defaultText(today: '09/10/2026'), '09/10/2026');
+    expect(
+      ReportTemplateField.fromJson(const {
+        'id': 'old',
+        'label': 'Antigo',
+        'type': 'text',
+      }).defaultValue,
+      isEmpty,
+    );
+  });
+
+  test('multi-choice defaults keep only existing options', () {
+    const field = ReportTemplateField(
+      id: 'f',
+      label: 'Queixas',
+      type: ReportFieldType.multiChoice,
+      options: ['Ansiedade', 'Insônia', 'Humor'],
+      defaultValue: 'Insônia, Inexistente,Ansiedade',
+    );
+
+    expect(field.defaultOptions, ['Insônia', 'Ansiedade']);
   });
 
   test('default template headings become sections once filled in', () {

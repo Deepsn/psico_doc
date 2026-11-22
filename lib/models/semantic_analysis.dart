@@ -1,5 +1,5 @@
 enum AnalysisEngine {
-  gemma('Gemma (no dispositivo)'),
+  gemma('IA no dispositivo'),
 
   remote('IA na nuvem'),
 

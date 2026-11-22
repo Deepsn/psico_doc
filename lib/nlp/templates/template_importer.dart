@@ -45,7 +45,7 @@ class TemplateImporter {
         );
       } catch (error) {
         notice =
-            'O modelo Gemma não pôde ser usado ($error). '
+            'A IA não pôde ser usada ($error). '
             'O modelo foi criado a partir da estrutura do documento.';
       }
     }

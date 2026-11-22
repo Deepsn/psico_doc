@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:psico_sintese/data/sample_reports.dart';
-import 'package:psico_sintese/models/analyzed_report.dart';
-import 'package:psico_sintese/nlp/analysis_pipeline.dart';
+import 'package:psico_doc/data/sample_reports.dart';
+import 'package:psico_doc/models/analyzed_report.dart';
+import 'package:psico_doc/nlp/analysis_pipeline.dart';
 
 void main() {
   test('round-trips an analyzed report through JSON', () async {

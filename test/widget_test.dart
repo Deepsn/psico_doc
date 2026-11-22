@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:psico_sintese/app.dart';
-import 'package:psico_sintese/controllers/auth_controller.dart';
-import 'package:psico_sintese/controllers/gemma_model_controller.dart';
-import 'package:psico_sintese/controllers/settings_controller.dart';
-import 'package:psico_sintese/controllers/templates_controller.dart';
-import 'package:psico_sintese/data/sample_reports.dart';
-import 'package:psico_sintese/models/app_settings.dart';
-import 'package:psico_sintese/services/on_device_gemma.dart';
-import 'package:psico_sintese/services/settings_storage.dart';
-import 'package:psico_sintese/services/template_storage.dart';
-import 'package:psico_sintese/ui/screens/report_details/summary_tab.dart';
+import 'package:psico_doc/app.dart';
+import 'package:psico_doc/controllers/auth_controller.dart';
+import 'package:psico_doc/controllers/gemma_model_controller.dart';
+import 'package:psico_doc/controllers/settings_controller.dart';
+import 'package:psico_doc/controllers/templates_controller.dart';
+import 'package:psico_doc/data/sample_reports.dart';
+import 'package:psico_doc/models/app_settings.dart';
+import 'package:psico_doc/services/on_device_gemma.dart';
+import 'package:psico_doc/services/settings_storage.dart';
+import 'package:psico_doc/services/template_storage.dart';
+import 'package:psico_doc/ui/screens/report_details/summary_tab.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -19,7 +19,7 @@ void main() {
 
   // Tests cannot load a 2.6 GB model, so only local analysis is used and the
   // Gemma controller is never initialized.
-  Widget buildApp() => PsicoSinteseApp(
+  Widget buildApp() => PsicoDocApp(
     authController: AuthController.signedIn(
       permissions: {
         AppPermissions.dashboard,

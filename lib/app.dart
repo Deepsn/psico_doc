@@ -10,8 +10,8 @@ import 'services/report_cloud_storage.dart';
 import 'ui/screens/auth/auth_gate.dart';
 import 'ui/theme/app_theme.dart';
 
-class PsicoSinteseApp extends StatelessWidget {
-  const PsicoSinteseApp({
+class PsicoDocApp extends StatelessWidget {
+  const PsicoDocApp({
     super.key,
     required this.authController,
     required this.settingsController,
@@ -43,7 +43,7 @@ class PsicoSinteseApp extends StatelessWidget {
         ),
       ],
       child: MaterialApp(
-        title: 'PsicoSíntese',
+        title: 'PsicoDoc',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,

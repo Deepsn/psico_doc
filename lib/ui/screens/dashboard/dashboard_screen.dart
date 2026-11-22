@@ -32,13 +32,20 @@ class DashboardScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: isCompact
-            ? const Row(
+            ? Row(
                 children: [
-                  Icon(Icons.psychology_outlined),
-                  SizedBox(width: 8),
-                  Flexible(
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.asset(
+                      'assets/images/logo.jpeg',
+                      width: 32,
+                      height: 32,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Flexible(
                     child: Text(
-                      'PsicoSíntese',
+                      'PsicoDoc',
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

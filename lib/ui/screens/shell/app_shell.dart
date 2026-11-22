@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:psico_doc/ui/widgets/logo.dart';
 
 import '../../../controllers/auth_controller.dart';
 import '../../../models/analyzed_report.dart';
@@ -230,12 +231,9 @@ class _Brand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final logo = Icon(
-      Icons.psychology_outlined,
-      size: 32,
-      color: theme.colorScheme.primary,
-    );
-    if (!extended) return Tooltip(message: 'PsicoSíntese', child: logo);
+    final logo = Logo();
+
+    if (!extended) return Tooltip(message: 'PsicoDoc', child: logo);
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -243,7 +241,7 @@ class _Brand extends StatelessWidget {
       children: [
         logo,
         Text(
-          'PsicoSíntese',
+          'PsicoDoc',
           style: theme.textTheme.titleLarge?.copyWith(
             color: theme.colorScheme.primary,
             fontWeight: FontWeight.w600,

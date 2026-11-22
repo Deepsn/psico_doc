@@ -30,27 +30,27 @@ class LanguageModelStatusChip extends StatelessWidget {
         ? ('IA na nuvem', Icons.cloud_done_outlined, Colors.green.shade600)
         : switch (gemmaModel.status) {
             GemmaModelStatus.checking => (
-              'Verificando Gemma…',
+              'Verificando IA…',
               Icons.sync,
               colors.primary,
             ),
             GemmaModelStatus.notInstalled => (
-              'Gemma não baixado',
+              'IA não baixada',
               Icons.download_outlined,
               colors.outline,
             ),
             GemmaModelStatus.downloading => (
-              'Baixando Gemma ${gemmaModel.downloadProgress}%',
+              'Baixando IA ${gemmaModel.downloadProgress}%',
               Icons.downloading,
               colors.primary,
             ),
             GemmaModelStatus.installed => (
-              'Gemma no dispositivo',
+              'IA no dispositivo',
               Icons.check_circle,
               Colors.green.shade600,
             ),
             GemmaModelStatus.failed => (
-              'Erro no Gemma',
+              'Erro na IA',
               Icons.error_outline,
               colors.error,
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:psico_doc/ui/widgets/logo.dart';
 
 import '../../../controllers/auth_controller.dart';
 
@@ -64,13 +65,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 16,
                       children: [
-                        Icon(
-                          Icons.psychology_outlined,
-                          size: 56,
-                          color: colors.primary,
-                        ),
+                        Logo(),
                         Text(
-                          'PsicoSíntese',
+                          'PsicoDoc',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.headlineSmall?.copyWith(
                             color: colors.primary,

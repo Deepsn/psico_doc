@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.psico_sintese"
+    namespace = "com.example.psico_doc"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.psico_sintese"
+        applicationId = "com.example.psico_doc"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // LiteRT-LM (on-device Gemma) needs Android 11 / API 30.

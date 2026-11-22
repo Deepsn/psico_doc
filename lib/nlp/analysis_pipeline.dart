@@ -79,7 +79,7 @@ class AnalysisPipeline {
     } catch (error) {
       final fallback = await _fallbackAnalyzer.analyze(document);
       return fallback.withNotice(
-        'O modelo Gemma não pôde ser usado ($error). '
+        'A IA não pôde ser usada ($error). '
         'Foi aplicada a análise local com TF-IDF e léxico clínico.',
       );
     }

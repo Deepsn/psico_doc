@@ -22,29 +22,35 @@ class _FieldDraft {
     : id = field?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
       label = TextEditingController(text: field?.label),
       options = TextEditingController(text: field?.options.join(', ')),
+      defaultValue = TextEditingController(text: field?.defaultValue),
       type = field?.type ?? ReportFieldType.text,
       required = field?.required ?? false;
 
   final String id;
   final TextEditingController label;
   final TextEditingController options;
+  final TextEditingController defaultValue;
   ReportFieldType type;
   bool required;
+
+  List<String> get optionList => [
+    for (final option in options.text.split(','))
+      if (option.trim().isNotEmpty) option.trim(),
+  ];
 
   ReportTemplateField toField() => ReportTemplateField(
     id: id,
     label: label.text.trim(),
     type: type,
-    options: [
-      for (final option in options.text.split(','))
-        if (option.trim().isNotEmpty) option.trim(),
-    ],
+    options: optionList,
     required: required,
+    defaultValue: defaultValue.text.trim(),
   );
 
   void dispose() {
     label.dispose();
     options.dispose();
+    defaultValue.dispose();
   }
 }
 
@@ -190,6 +196,32 @@ class _FieldEditor extends StatelessWidget {
       draft.type == ReportFieldType.singleChoice ||
       draft.type == ReportFieldType.multiChoice;
 
+  String get _defaultValueHelper => switch (draft.type) {
+    ReportFieldType.text || ReportFieldType.multiline =>
+      'Texto já preenchido ao usar o modelo. Use ${ReportTemplate.todayToken} '
+          'para a data atual.',
+    ReportFieldType.date =>
+      'Ex.: 01/01/2025, ou ${ReportTemplate.todayToken} para a data atual.',
+    ReportFieldType.dropdown ||
+    ReportFieldType.singleChoice => 'Deve ser uma das opções acima.',
+    ReportFieldType.multiChoice =>
+      'Opções marcadas por padrão, separadas por vírgula.',
+  };
+
+  String? _validateDefaultValue(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty || !_hasOptions) return null;
+    final options = draft.optionList;
+    final defaults = draft.type == ReportFieldType.multiChoice
+        ? [
+            for (final option in text.split(','))
+              if (option.trim().isNotEmpty) option.trim(),
+          ]
+        : [text];
+    final unknown = defaults.where((option) => !options.contains(option));
+    return unknown.isEmpty ? null : 'Opção inexistente: ${unknown.join(', ')}';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -238,6 +270,18 @@ class _FieldEditor extends StatelessWidget {
                   helperText: 'Separe cada opção por vírgula.',
                 ),
               ),
+            TextFormField(
+              controller: draft.defaultValue,
+              validator: _validateDefaultValue,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              minLines: 1,
+              maxLines: draft.type == ReportFieldType.multiline ? 4 : 1,
+              decoration: InputDecoration(
+                labelText: 'Valor padrão (opcional)',
+                helperText: _defaultValueHelper,
+                helperMaxLines: 2,
+              ),
+            ),
             CheckboxListTile(
               value: draft.required,
               onChanged: (value) {
