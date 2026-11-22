@@ -3,7 +3,7 @@ enum LanguageModelSource { onDevice, cloud }
 class AppSettings {
   const AppSettings({
     this.useLanguageModel = true,
-    this.languageModelSource = LanguageModelSource.onDevice,
+    this.languageModelSource = LanguageModelSource.cloud,
   });
 
   final bool useLanguageModel;
