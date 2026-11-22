@@ -48,3 +48,16 @@ List<String> tokenize(String text) {
 
 String capitalize(String text) =>
     text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
+const _accentFolding = {
+  'á': 'a', 'à': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', //
+  'é': 'e', 'ê': 'e', 'è': 'e', 'í': 'i', 'î': 'i', //
+  'ó': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o', 'ú': 'u', //
+  'ü': 'u', 'ç': 'c',
+};
+
+String foldAccents(String text) => text
+    .toLowerCase()
+    .split('')
+    .map((char) => _accentFolding[char] ?? char)
+    .join();

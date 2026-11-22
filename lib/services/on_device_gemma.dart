@@ -77,8 +77,6 @@ class OnDeviceGemma implements TextGenerator {
     final session = await model.createSession(
       systemInstruction: systemInstruction,
       maxOutputTokens: _maxAnswerTokens,
-      // The default topK of 1 is greedy decoding: the same report always
-      // gets the same summary, which suits clinical use.
     );
     try {
       await session.addQueryChunk(Message(text: prompt, isUser: true));

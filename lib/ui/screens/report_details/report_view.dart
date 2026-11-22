@@ -6,6 +6,7 @@ import '../../../controllers/reports_controller.dart';
 import '../../../models/analyzed_report.dart';
 import '../../formatters.dart';
 import 'anonymized_text_tab.dart';
+import 'export_report_screen.dart';
 import 'privacy_tab.dart';
 import 'structured_data_tab.dart';
 import 'summary_tab.dart';
@@ -194,6 +195,15 @@ class _ReportHeader extends StatelessWidget {
           onPressed: () => _copyFeedback(context),
           icon: const Icon(Icons.copy_all_outlined),
           label: const Text('Copiar resultado'),
+        ),
+        FilledButton.tonalIcon(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => ExportReportScreen(report: report),
+            ),
+          ),
+          icon: const Icon(Icons.file_download_outlined),
+          label: const Text('Exportar'),
         ),
         if (reports.canPublish) _PublishButton(report: report),
         if (onDelete case final onDelete?)
