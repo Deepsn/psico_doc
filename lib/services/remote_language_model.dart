@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:ai_sdk_dart/ai_sdk_dart.dart';
 import 'package:ai_sdk_openai/ai_sdk_openai.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:http/http.dart' as http;
 
 import '../nlp/semantic/text_generator.dart';
 
@@ -9,11 +12,16 @@ class RemoteLanguageModel implements TextGenerator {
     required String url,
     required this.model,
     String? apiKey,
+    http.Client? httpClient,
   }) : baseUrl = _baseUrl(url),
+       _apiKey = apiKey ?? '',
+       _httpClient = httpClient ?? http.Client(),
        _provider = OpenAIProvider(baseUrl: _baseUrl(url), apiKey: apiKey ?? '');
 
   final String baseUrl;
   final String model;
+  final String _apiKey;
+  final http.Client _httpClient;
   final OpenAIProvider _provider;
 
   static RemoteLanguageModel? fromEnv() {
@@ -28,6 +36,35 @@ class RemoteLanguageModel implements TextGenerator {
       .replaceAll(RegExp(r'/chat/completions$'), '');
 
   String get host => Uri.tryParse(baseUrl)?.host ?? baseUrl;
+
+  Future<void> checkConnection() async {
+    final uri = Uri.tryParse('$baseUrl/models');
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
+      throw StateError('a URL da IA é inválida: $baseUrl');
+    }
+
+    final http.Response response;
+    try {
+      response = await _httpClient
+          .get(
+            uri,
+            headers: {
+              if (_apiKey.isNotEmpty) 'Authorization': 'Bearer $_apiKey',
+            },
+          )
+          .timeout(const Duration(seconds: 10));
+    } on TimeoutException {
+      throw StateError('a IA em $host não respondeu a tempo');
+    } catch (error) {
+      throw StateError('não foi possível falar com a IA em $host: $error');
+    }
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw StateError(
+        'a IA em $host respondeu com erro ${response.statusCode}',
+      );
+    }
+  }
 
   @override
   Future<String> generate({
@@ -61,5 +98,8 @@ class RemoteLanguageModel implements TextGenerator {
     return text;
   }
 
-  void dispose() => _provider.dispose();
+  void dispose() {
+    _httpClient.close();
+    _provider.dispose();
+  }
 }

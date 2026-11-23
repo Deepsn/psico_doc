@@ -27,7 +27,23 @@ class LanguageModelStatusChip extends StatelessWidget {
     final (label, iconData, color) = !isEnabled
         ? ('IA desativada', Icons.circle_outlined, colors.outline)
         : gemmaModel.isRemote
-        ? ('IA na nuvem', Icons.cloud_done_outlined, Colors.green.shade600)
+        ? switch (gemmaModel.remoteStatus) {
+            RemoteModelStatus.unchecked || RemoteModelStatus.checking => (
+              'Conectando à IA…',
+              Icons.sync,
+              colors.primary,
+            ),
+            RemoteModelStatus.connected => (
+              'IA na nuvem',
+              Icons.cloud_done_outlined,
+              Colors.green.shade600,
+            ),
+            RemoteModelStatus.failed => (
+              'IA na nuvem indisponível',
+              Icons.cloud_off_outlined,
+              colors.error,
+            ),
+          }
         : switch (gemmaModel.status) {
             GemmaModelStatus.checking => (
               'Verificando IA…',

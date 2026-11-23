@@ -175,18 +175,40 @@ class _ModelManager extends StatelessWidget {
     final theme = Theme.of(context);
 
     if (gemmaModel.isRemote) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.cloud_done_outlined, color: Colors.green.shade600),
-              const SizedBox(width: 12),
-              const Text('Modelo configurado'),
-            ],
-          ),
-        ],
-      );
+      return switch (gemmaModel.remoteStatus) {
+        RemoteModelStatus.unchecked || RemoteModelStatus.checking => const Row(
+          children: [
+            SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: 12),
+            Text('Testando conexão com a IA…'),
+          ],
+        ),
+        RemoteModelStatus.connected => Row(
+          children: [
+            Icon(Icons.cloud_done_outlined, color: Colors.green.shade600),
+            const SizedBox(width: 12),
+            const Text('Modelo configurado'),
+          ],
+        ),
+        RemoteModelStatus.failed => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              gemmaModel.remoteErrorMessage ?? 'Erro desconhecido.',
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              onPressed: gemmaModel.checkRemote,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Testar novamente'),
+            ),
+          ],
+        ),
+      };
     }
 
     final Widget statusAndAction = switch (gemmaModel.status) {
