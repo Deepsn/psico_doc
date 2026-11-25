@@ -4,11 +4,11 @@
     "routes": [
         {
             "src": "/fullpaper",
-            "dest": "/fullpaper.html"
+            "dest": "/content/fullpaper.html"
         },
         {
             "src": "/app-download",
-            "dest": "/app-download.html"
+            "dest": "/content/app-download.html"
         }
     ]
 }
