@@ -4,7 +4,7 @@
     "routes": [
         {
             "src": "/fullpaper",
-            "dest": "/content/fullpaper.html"
+            "dest": "/content/fullpaper.pdf"
         },
         {
             "src": "/app-download",

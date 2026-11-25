@@ -1,4 +1,166 @@
-<h1>
-    Custom Content served
-    App download
-</h1>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baixar PsicoDoc</title>
+    <meta name="description" content="Baixe o aplicativo PsicoDoc para Android.">
+    <meta name="theme-color" content="#2E6F73">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <style>
+        :root {
+            --primary: #2E6F73;
+            --primary-dark: #1F5154;
+            --primary-light: #E3F1F1;
+            --text: #1B2B2C;
+            --muted: #5B6B6C;
+            --surface: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: var(--text);
+            background: radial-gradient(circle at top, var(--primary-light), #F7FAFA 60%);
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 32px;
+            text-align: center;
+            background: var(--surface);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(46, 111, 115, 0.15);
+        }
+
+        .logo {
+            width: 96px;
+            height: 96px;
+            border-radius: 22px;
+            box-shadow: 0 8px 24px rgba(46, 111, 115, 0.25);
+        }
+
+        h1 {
+            margin-top: 20px;
+            font-size: 2rem;
+            color: var(--primary-dark);
+        }
+
+        .tagline {
+            margin-top: 8px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 14px;
+            transition: background 0.2s, transform 0.1s, border-color 0.2s;
+        }
+
+        .button:active {
+            transform: scale(0.98);
+        }
+
+        .button svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+        }
+
+        .button-primary {
+            color: #FFFFFF;
+            background: var(--primary);
+        }
+
+        .button-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .button-secondary {
+            color: var(--text);
+            background: transparent;
+            border: 1.5px solid #D3DFE0;
+        }
+
+        .button-secondary:hover {
+            border-color: var(--primary);
+        }
+
+        .note {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        footer {
+            margin-top: 24px;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <img class="logo" src="/icons/Icon-192.png" alt="Ícone do PsicoDoc">
+        <h1>PsicoDoc</h1>
+        <p class="tagline">Baixe a versão mais recente do aplicativo para Android.</p>
+
+        <div class="actions">
+            <a class="button button-primary"
+               href="https://github.com/Deepsn/psico_doc/releases/latest/download/psico_doc.apk"
+               download>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/>
+                </svg>
+                Baixar APK
+            </a>
+            <a class="button button-secondary"
+               href="https://github.com/Deepsn/psico_doc"
+               target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.82 1.19 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+                </svg>
+                Ver no GitHub
+            </a>
+        </div>
+
+        <p class="note">
+            Ao instalar, permita a instalação de apps de fontes desconhecidas
+            nas configurações do Android, se solicitado.
+        </p>
+    </main>
+
+    <footer>
+        <a href="https://github.com/Deepsn/psico_doc/releases" target="_blank" rel="noopener"
+           style="color: inherit;">Todas as versões</a>
+    </footer>
+</body>
+</html>
