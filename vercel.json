@@ -1,0 +1,14 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "framework": null,
+    "routes": [
+        {
+            "src": "/fullpaper",
+            "dest": "/fullpaper.html"
+        },
+        {
+            "src": "/app-download",
+            "dest": "/app-download.html"
+        }
+    ]
+}
