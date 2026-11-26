@@ -49,7 +49,11 @@ class ReportListTile extends StatelessWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(formatDateTime(report.createdAt)),
+          Text(
+            [?report.client, formatDateTime(report.createdAt)].join(' · '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           if (symptoms.isNotEmpty)
             Text(
               symptoms.join(' · '),

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../controllers/auth_controller.dart';
 import '../../../controllers/reports_controller.dart';
 import '../../../data/sample_reports.dart';
+import '../../../models/client_filter.dart';
 import '../../../models/report_template.dart';
 import '../../breakpoints.dart';
 import '../../formatters.dart';
@@ -24,15 +25,29 @@ class _NewReportScreenState extends State<NewReportScreen> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _textController = TextEditingController();
+  final _clientController = TextEditingController();
+  final _clientFocusNode = FocusNode();
   ReportTemplate? _selectedTemplate;
   final Map<String, TextEditingController> _fieldControllers = {};
   final Map<String, dynamic> _fieldValues = {};
   int _formGeneration = 0;
 
   @override
+  void initState() {
+    super.initState();
+    if (context.read<ReportsController>().clientFilter case SingleClient(
+      :final client,
+    )) {
+      _clientController.text = client;
+    }
+  }
+
+  @override
   void dispose() {
     _titleController.dispose();
     _textController.dispose();
+    _clientController.dispose();
+    _clientFocusNode.dispose();
     for (final controller in _fieldControllers.values) {
       controller.dispose();
     }
@@ -276,6 +291,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
             ? 'Laudo sem título'
             : _titleController.text,
         text: _formText(),
+        client: _clientController.text,
       );
       if (sideBySide) {
         navigator.pop(report);
@@ -348,6 +364,12 @@ class _NewReportScreenState extends State<NewReportScreen> {
                   helperText: 'Evite incluir o nome do paciente no título.',
                 ),
               ),
+            _ClientField(
+              controller: _clientController,
+              focusNode: _clientFocusNode,
+              clients: reportsController.clients,
+              enabled: currentStage == null,
+            ),
             TextField(
               controller: _textController,
               enabled: currentStage == null,
@@ -380,6 +402,51 @@ class _NewReportScreenState extends State<NewReportScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ClientField extends StatelessWidget {
+  const _ClientField({
+    required this.controller,
+    required this.focusNode,
+    required this.clients,
+    required this.enabled,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final List<String> clients;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Autocomplete<String>(
+      textEditingController: controller,
+      focusNode: focusNode,
+      optionsBuilder: (value) {
+        final query = value.text.trim().toLowerCase();
+        return clients.where(
+          (client) =>
+              client.toLowerCase().contains(query) &&
+              client.toLowerCase() != query,
+        );
+      },
+      fieldViewBuilder: (context, controller, focusNode, onSubmitted) =>
+          TextField(
+            controller: controller,
+            focusNode: focusNode,
+            enabled: enabled,
+            onSubmitted: (_) => onSubmitted(),
+            decoration: const InputDecoration(
+              labelText: 'Cliente',
+              hintText: 'Ex.: Cliente 012 ou iniciais',
+              helperText:
+                  'Agrupa os laudos no painel. Prefira um código ou '
+                  'iniciais ao nome completo.',
+              prefixIcon: Icon(Icons.person_outline),
+            ),
+          ),
     );
   }
 }

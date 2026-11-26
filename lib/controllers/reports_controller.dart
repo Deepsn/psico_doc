@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/analyzed_report.dart';
+import '../models/client_filter.dart';
 import '../models/dashboard_summary.dart';
 import '../nlp/analysis_pipeline.dart';
 import '../models/semantic_analysis.dart';
@@ -27,10 +28,50 @@ class ReportsController extends ChangeNotifier {
   bool _isSyncing = false;
   String? _syncError;
   int _syncRequest = 0;
+  ClientFilter _clientFilter = const ClientFilter.all();
 
   List<AnalyzedReport> get reports => List.unmodifiable(_reports);
 
   DashboardSummary get summary => DashboardSummary.fromReports(_reports);
+
+  List<String> get clients {
+    final names = {
+      for (final report in _reports)
+        if (report.client != null) report.client!,
+    }.toList();
+    names.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return names;
+  }
+
+  int reportCountFor(ClientFilter filter) =>
+      _reports.where(filter.matches).length;
+
+  bool get hasReportsWithoutClient =>
+      _reports.any((report) => report.client == null);
+
+  ClientFilter get clientFilter {
+    final filter = _clientFilter;
+    final stillExists = switch (filter) {
+      AllClients() => true,
+      WithoutClient() => hasReportsWithoutClient,
+      SingleClient(:final client) => clients.contains(client),
+    };
+    return stillExists ? filter : const ClientFilter.all();
+  }
+
+  void selectClient(ClientFilter filter) {
+    if (_clientFilter == filter) return;
+    _clientFilter = filter;
+    notifyListeners();
+  }
+
+  List<AnalyzedReport> get scopedReports {
+    final filter = clientFilter;
+    return List.unmodifiable(_reports.where(filter.matches));
+  }
+
+  DashboardSummary get scopedSummary =>
+      DashboardSummary.fromReports(scopedReports);
 
   bool get isAnalyzing => _currentStage != null;
 
@@ -94,11 +135,13 @@ class ReportsController extends ChangeNotifier {
   Future<AnalyzedReport> analyze({
     required String title,
     required String text,
+    String? client,
   }) async {
     try {
       final report = await _buildPipeline().run(
         title: title,
         rawText: text,
+        client: client,
         onStageStarted: (stage) {
           _currentStage = stage;
           notifyListeners();
@@ -131,6 +174,7 @@ class ReportsController extends ChangeNotifier {
     _syncRequest++;
     _isSyncing = false;
     _syncError = null;
+    _clientFilter = const ClientFilter.all();
     _reports.clear();
     _publishedIds.clear();
     _publishingIds.clear();

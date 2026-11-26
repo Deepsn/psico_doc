@@ -24,12 +24,12 @@ class ReportCloudStorage {
         .select(_columns)
         .eq('user_id', _userId)
         .order('analyzed_at', ascending: false);
-    return [for (final row in rows) AnalyzedReport.fromJson(row)];
+    return [for (final row in rows) AnalyzedReport.fromJson(_fromRow(row))];
   }
 
   Future<void> publish(AnalyzedReport report) async {
     await _client.from(_table).upsert({
-      ...report.toJson(),
+      ..._toRow(report),
       'user_id': _userId,
       'published_at': DateTime.now().toUtc().toIso8601String(),
     }, onConflict: 'user_id,id');
@@ -41,5 +41,26 @@ class ReportCloudStorage {
         .delete()
         .eq('user_id', _userId)
         .eq('id', report.id);
+  }
+
+  // The `reports` table has no `client` column, so the client travels inside
+  // the `structured_data` jsonb to avoid a schema migration.
+  static const _clientKey = 'client';
+
+  static Map<String, dynamic> _toRow(AnalyzedReport report) {
+    final json = report.toJson();
+    final client = json.remove(_clientKey);
+    return {
+      ...json,
+      'structured_data': {
+        ...json['structured_data'] as Map<String, dynamic>,
+        _clientKey: client,
+      },
+    };
+  }
+
+  static Map<String, dynamic> _fromRow(Map<String, dynamic> row) {
+    final structuredData = row['structured_data'] as Map<String, dynamic>;
+    return {...row, _clientKey: structuredData[_clientKey]};
   }
 }

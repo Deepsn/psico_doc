@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../controllers/reports_controller.dart';
 import '../../../models/analyzed_report.dart';
+import '../../../models/client_filter.dart';
 import '../../../models/dashboard_summary.dart';
 import '../../breakpoints.dart';
 import '../../formatters.dart';
@@ -24,8 +25,9 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reportsController = context.watch<ReportsController>();
-    final reports = reportsController.reports;
-    final summary = reportsController.summary;
+    final reports = reportsController.scopedReports;
+    final summary = reportsController.scopedSummary;
+    final clientFilter = reportsController.clientFilter;
     final shell = AppShell.of(context);
     final isCompact = Breakpoints.isCompact(context);
 
@@ -44,10 +46,7 @@ class DashboardScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   const Flexible(
-                    child: Text(
-                      'PsicoDoc',
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    child: Text('PsicoDoc', overflow: TextOverflow.ellipsis),
                   ),
                 ],
               )
@@ -69,8 +68,17 @@ class DashboardScreen extends StatelessWidget {
               children: [
                 _Welcome(
                   summary: summary,
+                  clientFilter: clientFilter,
                   onNewReport: shell.startNewReport,
                   onShowAll: () => shell.goTo(ShellDestination.reports),
+                ),
+                _ClientSelector(
+                  clients: reportsController.clients,
+                  selected: clientFilter,
+                  hasReportsWithoutClient:
+                      reportsController.hasReportsWithoutClient,
+                  reportCountFor: reportsController.reportCountFor,
+                  onSelected: reportsController.selectClient,
                 ),
                 _Indicators(summary: summary),
                 ResponsiveColumns(
@@ -128,11 +136,13 @@ class DashboardScreen extends StatelessWidget {
 class _Welcome extends StatelessWidget {
   const _Welcome({
     required this.summary,
+    required this.clientFilter,
     required this.onNewReport,
     required this.onShowAll,
   });
 
   final DashboardSummary summary;
+  final ClientFilter clientFilter;
   final VoidCallback onNewReport;
   final VoidCallback onShowAll;
 
@@ -140,6 +150,11 @@ class _Welcome extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final count = summary.reportCount;
+    final scope = switch (clientFilter) {
+      AllClients() => null,
+      WithoutClient() => 'Sem cliente',
+      SingleClient(:final client) => client,
+    };
 
     return Wrap(
       spacing: 16,
@@ -153,8 +168,11 @@ class _Welcome extends StatelessWidget {
           children: [
             Text('Bem-vindo(a) de volta', style: theme.textTheme.headlineSmall),
             Text(
-              '${formatDate(DateTime.now())} · '
-              '$count ${count == 1 ? 'laudo analisado' : 'laudos analisados'}',
+              [
+                formatDate(DateTime.now()),
+                ?scope,
+                '$count ${count == 1 ? 'laudo analisado' : 'laudos analisados'}',
+              ].join(' · '),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -178,6 +196,122 @@ class _Welcome extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _ClientSelector extends StatefulWidget {
+  const _ClientSelector({
+    required this.clients,
+    required this.selected,
+    required this.hasReportsWithoutClient,
+    required this.reportCountFor,
+    required this.onSelected,
+  });
+
+  final List<String> clients;
+  final ClientFilter selected;
+  final bool hasReportsWithoutClient;
+  final int Function(ClientFilter filter) reportCountFor;
+  final ValueChanged<ClientFilter> onSelected;
+
+  @override
+  State<_ClientSelector> createState() => _ClientSelectorState();
+}
+
+class _ClientSelectorState extends State<_ClientSelector> {
+  static const _searchThreshold = 8;
+
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<String> get _visibleClients {
+    final query = _searchController.text.trim().toLowerCase();
+    if (query.isEmpty) return widget.clients;
+    return [
+      for (final client in widget.clients)
+        if (client.toLowerCase().contains(query) ||
+            widget.selected == ClientFilter.single(client))
+          client,
+    ];
+  }
+
+  Widget _chip(ClientFilter filter, String label, {IconData? icon}) {
+    final selected = widget.selected == filter;
+    return ChoiceChip(
+      avatar: icon == null ? null : Icon(icon, size: 18),
+      label: Text('$label (${widget.reportCountFor(filter)})'),
+      selected: selected,
+      showCheckmark: icon == null,
+      onSelected: (_) =>
+          widget.onSelected(selected ? const ClientFilter.all() : filter),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final clients = widget.clients;
+    final visibleClients = _visibleClients;
+
+    return SectionCard(
+      title: 'Clientes',
+      icon: Icons.people_alt_outlined,
+      trailing: widget.selected is AllClients
+          ? null
+          : TextButton(
+              onPressed: () => widget.onSelected(const ClientFilter.all()),
+              child: const Text('Limpar filtro'),
+            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          if (clients.isEmpty)
+            Text(
+              'Informe o cliente ao analisar um laudo para ver o painel de '
+              'cada cliente separadamente.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          if (clients.length > _searchThreshold)
+            TextField(
+              controller: _searchController,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(
+                isDense: true,
+                hintText: 'Buscar cliente',
+                prefixIcon: Icon(Icons.search),
+              ),
+            ),
+          if (clients.isNotEmpty)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _chip(
+                  const ClientFilter.all(),
+                  'Todos',
+                  icon: Icons.groups_outlined,
+                ),
+                for (final client in visibleClients)
+                  _chip(ClientFilter.single(client), client),
+                if (widget.hasReportsWithoutClient)
+                  _chip(
+                    const ClientFilter.withoutClient(),
+                    'Sem cliente',
+                    icon: Icons.person_off_outlined,
+                  ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }

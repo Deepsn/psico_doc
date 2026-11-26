@@ -133,6 +133,62 @@ void main() {
     expect(find.text('Nenhum laudo analisado ainda.'), findsOneWidget);
   });
 
+  testWidgets('scopes the dashboard by the selected client', (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(buildApp());
+
+    Future<void> analyzeFor(String client, SampleReport sample) async {
+      await tester.tap(find.byTooltip('Novo laudo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Carregar laudo de exemplo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(sample.title).last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Cliente'), client);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Analisar laudo'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Analisar laudo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Analisar laudo'));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+
+    await analyzeFor('Cliente A', sampleReports.first);
+    await analyzeFor('Cliente B', sampleReports.last);
+
+    expect(find.text('Todos (2)'), findsOneWidget);
+    expect(find.text('Cliente A (1)'), findsOneWidget);
+    expect(find.text('Cliente B (1)'), findsOneWidget);
+
+    await tester.tap(find.text('Cliente A (1)'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Cliente A · 1 laudo analisado'),
+      findsOneWidget,
+    );
+    expect(
+      find.widgetWithText(ListTile, sampleReports.first.title),
+      findsOneWidget,
+    );
+    expect(
+      find.widgetWithText(ListTile, sampleReports.last.title),
+      findsNothing,
+    );
+
+    await tester.tap(find.text('Limpar filtro'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 laudos analisados'), findsOneWidget);
+  });
+
   testWidgets('starts a laudo from a template', (tester) async {
     await tester.pumpWidget(buildApp());
     await tester.tap(find.byTooltip('Novo laudo'));

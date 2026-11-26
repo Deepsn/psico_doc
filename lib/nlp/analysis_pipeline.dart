@@ -39,6 +39,7 @@ class AnalysisPipeline {
   Future<AnalyzedReport> run({
     required String title,
     required String rawText,
+    String? client,
     void Function(PipelineStage stage)? onStageStarted,
   }) async {
     final stopwatch = Stopwatch()..start();
@@ -67,6 +68,7 @@ class AnalysisPipeline {
       semanticAnalysis: semanticAnalysis,
       wordCount: RegExp(r'\S+').allMatches(cleanText).length,
       processingTime: stopwatch.elapsed,
+      client: AnalyzedReport.normalizeClient(client),
     );
   }
 

@@ -12,6 +12,7 @@ class AnalyzedReport {
     required this.semanticAnalysis,
     required this.wordCount,
     required this.processingTime,
+    this.client,
   });
 
   factory AnalyzedReport.fromJson(Map<String, dynamic> json) {
@@ -30,7 +31,13 @@ class AnalyzedReport {
       ),
       wordCount: json['word_count'] as int,
       processingTime: Duration(milliseconds: json['processing_ms'] as int),
+      client: normalizeClient(json['client'] as String?),
     );
+  }
+
+  static String? normalizeClient(String? client) {
+    final trimmed = client?.trim().replaceAll(RegExp(r'\s+'), ' ');
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 
   final String id;
@@ -41,6 +48,7 @@ class AnalyzedReport {
   final SemanticAnalysis semanticAnalysis;
   final int wordCount;
   final Duration processingTime;
+  final String? client;
 
   String get anonymizedText => anonymization.text;
 
@@ -53,5 +61,6 @@ class AnalyzedReport {
     'semantic_analysis': semanticAnalysis.toJson(),
     'word_count': wordCount,
     'processing_ms': processingTime.inMilliseconds,
+    'client': client,
   };
 }
