@@ -21,9 +21,12 @@ class AuthController extends ChangeNotifier {
   }
 
   @visibleForTesting
-  AuthController.signedIn({this._email, required this._permissions})
-    : _client = null,
-      _status = AuthStatus.signedIn;
+  AuthController.signedIn({
+    this._userId,
+    this._email,
+    required this._permissions,
+  }) : _client = null,
+       _status = AuthStatus.signedIn;
 
   final SupabaseClient? _client;
   StreamSubscription<AuthState>? _subscription;
@@ -36,6 +39,7 @@ class AuthController extends ChangeNotifier {
   int _request = 0;
 
   AuthStatus get status => _status;
+  String? get userId => _userId;
   String? get email => _email;
   Set<String> get permissions => Set.unmodifiable(_permissions);
 

@@ -2,6 +2,18 @@
 <html>
 <head>
   <!--
+    Report links (/laudo/<token>) are opened by patients without an account,
+    so they skip the app and its login and open the standalone report page.
+    Vercel already rewrites this path; this covers other hosts and
+    `flutter run`, which serve this file for every path.
+  -->
+  <script>
+    (() => {
+      const match = location.pathname.match(/^\/laudo\/([^/]+)\/?$/);
+      if (match) location.replace(`/content/shared-report.html#${match[1]}`);
+    })();
+  </script>
+  <!--
     If you are serving your web app in a path other than the root, change the
     href value below to reflect the base path you are serving from.
 

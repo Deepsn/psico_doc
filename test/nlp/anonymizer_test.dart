@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:psico_doc/data/sample_reports.dart';
 import 'package:psico_doc/models/anonymization.dart';
 import 'package:psico_doc/nlp/anonymization/anonymizer.dart';
+
+import '../fixtures/sample_reports.dart';
 
 void main() {
   final anonymizer = Anonymizer();

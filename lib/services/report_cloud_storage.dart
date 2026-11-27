@@ -43,24 +43,24 @@ class ReportCloudStorage {
         .eq('id', report.id);
   }
 
-  // The `reports` table has no `client` column, so the client travels inside
-  // the `structured_data` jsonb to avoid a schema migration.
-  static const _clientKey = 'client';
+  // The `reports` table has no `patient` column, so the patient travels
+  // inside the `structured_data` jsonb to avoid a schema migration.
+  static const _patientKey = 'patient';
 
   static Map<String, dynamic> _toRow(AnalyzedReport report) {
     final json = report.toJson();
-    final client = json.remove(_clientKey);
+    final patient = json.remove(_patientKey);
     return {
       ...json,
       'structured_data': {
         ...json['structured_data'] as Map<String, dynamic>,
-        _clientKey: client,
+        _patientKey: patient,
       },
     };
   }
 
   static Map<String, dynamic> _fromRow(Map<String, dynamic> row) {
     final structuredData = row['structured_data'] as Map<String, dynamic>;
-    return {...row, _clientKey: structuredData[_clientKey]};
+    return {...row, _patientKey: structuredData[_patientKey]};
   }
 }

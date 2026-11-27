@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:psico_doc/data/default_templates.dart';
-import 'package:psico_doc/data/sample_reports.dart';
 import 'package:psico_doc/models/analyzed_report.dart';
 import 'package:psico_doc/nlp/analysis_pipeline.dart';
 import 'package:psico_doc/nlp/export/language_model_field_mapper.dart';
@@ -8,6 +7,8 @@ import 'package:psico_doc/nlp/export/report_document_builder.dart';
 import 'package:psico_doc/nlp/semantic/text_generator.dart';
 import 'package:psico_doc/services/document_text_reader.dart';
 import 'package:psico_doc/services/report_document_writer.dart';
+
+import 'fixtures/sample_reports.dart';
 
 class _FakeGenerator implements TextGenerator {
   _FakeGenerator(this.reply);

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../controllers/auth_controller.dart';
+import '../../../controllers/patients_controller.dart';
+import '../../../controllers/report_shares_controller.dart';
 import '../../../controllers/reports_controller.dart';
 import '../shell/app_shell.dart';
 import 'login_screen.dart';
@@ -23,7 +25,11 @@ class _AuthGateState extends State<AuthGate> {
     _auth = context.read<AuthController>();
     _wasSignedIn = _auth.status == AuthStatus.signedIn;
     _auth.addListener(_onAuthChanged);
-    if (_wasSignedIn) context.read<ReportsController>().loadPublished();
+    if (_wasSignedIn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadAccountData();
+      });
+    }
   }
 
   @override
@@ -32,13 +38,23 @@ class _AuthGateState extends State<AuthGate> {
     super.dispose();
   }
 
+  void _loadAccountData() {
+    context.read<ReportsController>().loadPublished();
+    context.read<ReportSharesController>().load();
+    if (_auth.userId case final userId?) {
+      context.read<PatientsController>().load(userId);
+    }
+  }
+
   void _onAuthChanged() {
     final signedIn = _auth.status == AuthStatus.signedIn;
     if (_wasSignedIn && !signedIn && mounted) {
       Navigator.of(context).popUntil((route) => route.isFirst);
       context.read<ReportsController>().clear();
+      context.read<ReportSharesController>().clear();
+      context.read<PatientsController>().clear();
     } else if (!_wasSignedIn && signedIn && mounted) {
-      context.read<ReportsController>().loadPublished();
+      _loadAccountData();
     }
     _wasSignedIn = signedIn;
   }

@@ -50,7 +50,7 @@ class ReportListTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            [?report.client, formatDateTime(report.createdAt)].join(' · '),
+            [?report.patient, formatDateTime(report.createdAt)].join(' · '),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

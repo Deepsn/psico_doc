@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/analyzed_report.dart';
-import '../models/client_filter.dart';
+import '../models/patient_filter.dart';
 import '../models/dashboard_summary.dart';
 import '../nlp/analysis_pipeline.dart';
 import '../models/semantic_analysis.dart';
@@ -28,45 +28,42 @@ class ReportsController extends ChangeNotifier {
   bool _isSyncing = false;
   String? _syncError;
   int _syncRequest = 0;
-  ClientFilter _clientFilter = const ClientFilter.all();
+  PatientFilter _patientFilter = const PatientFilter.all();
 
   List<AnalyzedReport> get reports => List.unmodifiable(_reports);
 
   DashboardSummary get summary => DashboardSummary.fromReports(_reports);
 
-  List<String> get clients {
-    final names = {
-      for (final report in _reports)
-        if (report.client != null) report.client!,
-    }.toList();
+  List<String> get patients {
+    final names = {for (final report in _reports) ?report.patient}.toList();
     names.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
     return names;
   }
 
-  int reportCountFor(ClientFilter filter) =>
+  int reportCountFor(PatientFilter filter) =>
       _reports.where(filter.matches).length;
 
-  bool get hasReportsWithoutClient =>
-      _reports.any((report) => report.client == null);
+  bool get hasReportsWithoutPatient =>
+      _reports.any((report) => report.patient == null);
 
-  ClientFilter get clientFilter {
-    final filter = _clientFilter;
+  PatientFilter get patientFilter {
+    final filter = _patientFilter;
     final stillExists = switch (filter) {
-      AllClients() => true,
-      WithoutClient() => hasReportsWithoutClient,
-      SingleClient(:final client) => clients.contains(client),
+      AllPatients() => true,
+      WithoutPatient() => hasReportsWithoutPatient,
+      SinglePatient(:final patient) => patients.contains(patient),
     };
-    return stillExists ? filter : const ClientFilter.all();
+    return stillExists ? filter : const PatientFilter.all();
   }
 
-  void selectClient(ClientFilter filter) {
-    if (_clientFilter == filter) return;
-    _clientFilter = filter;
+  void selectPatient(PatientFilter filter) {
+    if (_patientFilter == filter) return;
+    _patientFilter = filter;
     notifyListeners();
   }
 
   List<AnalyzedReport> get scopedReports {
-    final filter = clientFilter;
+    final filter = patientFilter;
     return List.unmodifiable(_reports.where(filter.matches));
   }
 
@@ -135,13 +132,13 @@ class ReportsController extends ChangeNotifier {
   Future<AnalyzedReport> analyze({
     required String title,
     required String text,
-    String? client,
+    String? patient,
   }) async {
     try {
       final report = await _buildPipeline().run(
         title: title,
         rawText: text,
-        client: client,
+        patient: patient,
         onStageStarted: (stage) {
           _currentStage = stage;
           notifyListeners();
@@ -174,7 +171,7 @@ class ReportsController extends ChangeNotifier {
     _syncRequest++;
     _isSyncing = false;
     _syncError = null;
-    _clientFilter = const ClientFilter.all();
+    _patientFilter = const PatientFilter.all();
     _reports.clear();
     _publishedIds.clear();
     _publishingIds.clear();

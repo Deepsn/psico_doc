@@ -9,6 +9,10 @@
         {
             "src": "/app-download",
             "dest": "/content/app-download.html"
+        },
+        {
+            "src": "/laudo/[^/]+/?",
+            "dest": "/content/shared-report.html"
         }
     ]
 }

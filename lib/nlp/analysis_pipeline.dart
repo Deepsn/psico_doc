@@ -1,4 +1,5 @@
 import '../models/analyzed_report.dart';
+import '../models/patient.dart';
 import '../models/segmented_document.dart';
 import '../models/semantic_analysis.dart';
 import 'anonymization/anonymizer.dart';
@@ -39,7 +40,7 @@ class AnalysisPipeline {
   Future<AnalyzedReport> run({
     required String title,
     required String rawText,
-    String? client,
+    String? patient,
     void Function(PipelineStage stage)? onStageStarted,
   }) async {
     final stopwatch = Stopwatch()..start();
@@ -68,7 +69,7 @@ class AnalysisPipeline {
       semanticAnalysis: semanticAnalysis,
       wordCount: RegExp(r'\S+').allMatches(cleanText).length,
       processingTime: stopwatch.elapsed,
-      client: AnalyzedReport.normalizeClient(client),
+      patient: normalizePatientName(patient),
     );
   }
 

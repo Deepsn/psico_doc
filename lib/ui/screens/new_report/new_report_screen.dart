@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../controllers/auth_controller.dart';
+import '../../../controllers/patients_controller.dart';
 import '../../../controllers/reports_controller.dart';
-import '../../../data/sample_reports.dart';
-import '../../../models/client_filter.dart';
+import '../../../models/patient_filter.dart';
 import '../../../models/report_template.dart';
 import '../../breakpoints.dart';
 import '../../formatters.dart';
@@ -15,7 +15,9 @@ import '../report_details/report_details_screen.dart';
 import 'template_picker_sheet.dart';
 
 class NewReportScreen extends StatefulWidget {
-  const NewReportScreen({super.key});
+  const NewReportScreen({super.key, this.initialPatient});
+
+  final String? initialPatient;
 
   @override
   State<NewReportScreen> createState() => _NewReportScreenState();
@@ -25,8 +27,8 @@ class _NewReportScreenState extends State<NewReportScreen> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _textController = TextEditingController();
-  final _clientController = TextEditingController();
-  final _clientFocusNode = FocusNode();
+  final _patientController = TextEditingController();
+  final _patientFocusNode = FocusNode();
   ReportTemplate? _selectedTemplate;
   final Map<String, TextEditingController> _fieldControllers = {};
   final Map<String, dynamic> _fieldValues = {};
@@ -35,30 +37,22 @@ class _NewReportScreenState extends State<NewReportScreen> {
   @override
   void initState() {
     super.initState();
-    if (context.read<ReportsController>().clientFilter case SingleClient(
-      :final client,
-    )) {
-      _clientController.text = client;
-    }
+    final filter = context.read<ReportsController>().patientFilter;
+    _patientController.text =
+        widget.initialPatient ??
+        (filter is SinglePatient ? filter.patient : '');
   }
 
   @override
   void dispose() {
     _titleController.dispose();
     _textController.dispose();
-    _clientController.dispose();
-    _clientFocusNode.dispose();
+    _patientController.dispose();
+    _patientFocusNode.dispose();
     for (final controller in _fieldControllers.values) {
       controller.dispose();
     }
     super.dispose();
-  }
-
-  void _loadSample(SampleReport sample) {
-    _clearForm();
-    setState(() => _selectedTemplate = null);
-    _titleController.text = sample.title;
-    _textController.text = sample.text.trim();
   }
 
   Future<void> _useTemplate() async {
@@ -291,7 +285,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
             ? 'Laudo sem título'
             : _titleController.text,
         text: _formText(),
-        client: _clientController.text,
+        patient: _patientController.text,
       );
       if (sideBySide) {
         navigator.pop(report);
@@ -315,25 +309,16 @@ class _NewReportScreenState extends State<NewReportScreen> {
   @override
   Widget build(BuildContext context) {
     final reportsController = context.watch<ReportsController>();
+    final patientNames = [
+      for (final summary in context.watch<PatientsController>().summaries(
+        reportsController.reports,
+      ))
+        summary.name,
+    ];
     final currentStage = reportsController.currentStage;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Novo laudo'),
-        actions: [
-          PopupMenuButton<SampleReport>(
-            tooltip: 'Carregar laudo de exemplo',
-            icon: const Icon(Icons.library_books_outlined),
-            enabled: currentStage == null,
-            onSelected: _loadSample,
-            itemBuilder: (context) => [
-              for (final sample in sampleReports)
-                PopupMenuItem(value: sample, child: Text(sample.title)),
-            ],
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Novo laudo')),
       body: Form(
         key: _formKey,
         child: ResponsiveListView(
@@ -364,10 +349,10 @@ class _NewReportScreenState extends State<NewReportScreen> {
                   helperText: 'Evite incluir o nome do paciente no título.',
                 ),
               ),
-            _ClientField(
-              controller: _clientController,
-              focusNode: _clientFocusNode,
-              clients: reportsController.clients,
+            _PatientField(
+              controller: _patientController,
+              focusNode: _patientFocusNode,
+              patients: patientNames,
               enabled: currentStage == null,
             ),
             TextField(
@@ -406,17 +391,17 @@ class _NewReportScreenState extends State<NewReportScreen> {
   }
 }
 
-class _ClientField extends StatelessWidget {
-  const _ClientField({
+class _PatientField extends StatelessWidget {
+  const _PatientField({
     required this.controller,
     required this.focusNode,
-    required this.clients,
+    required this.patients,
     required this.enabled,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
-  final List<String> clients;
+  final List<String> patients;
   final bool enabled;
 
   @override
@@ -426,10 +411,10 @@ class _ClientField extends StatelessWidget {
       focusNode: focusNode,
       optionsBuilder: (value) {
         final query = value.text.trim().toLowerCase();
-        return clients.where(
-          (client) =>
-              client.toLowerCase().contains(query) &&
-              client.toLowerCase() != query,
+        return patients.where(
+          (patient) =>
+              patient.toLowerCase().contains(query) &&
+              patient.toLowerCase() != query,
         );
       },
       fieldViewBuilder: (context, controller, focusNode, onSubmitted) =>
@@ -439,8 +424,8 @@ class _ClientField extends StatelessWidget {
             enabled: enabled,
             onSubmitted: (_) => onSubmitted(),
             decoration: const InputDecoration(
-              labelText: 'Cliente',
-              hintText: 'Ex.: Cliente 012 ou iniciais',
+              labelText: 'Paciente',
+              hintText: 'Ex.: Paciente 012 ou iniciais',
               helperText:
                   'Agrupa os laudos no painel. Prefira um código ou '
                   'iniciais ao nome completo.',

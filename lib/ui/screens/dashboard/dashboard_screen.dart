@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../controllers/reports_controller.dart';
 import '../../../models/analyzed_report.dart';
-import '../../../models/client_filter.dart';
+import '../../../models/patient_filter.dart';
 import '../../../models/dashboard_summary.dart';
 import '../../breakpoints.dart';
 import '../../formatters.dart';
@@ -13,6 +13,7 @@ import '../../widgets/responsive_columns.dart';
 import '../../widgets/responsive_list_view.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/stat_card.dart';
+import '../../widgets/stat_card_grid.dart';
 import '../auth/auth_gate.dart';
 import '../shell/app_shell.dart';
 import 'report_list_tile.dart';
@@ -27,7 +28,7 @@ class DashboardScreen extends StatelessWidget {
     final reportsController = context.watch<ReportsController>();
     final reports = reportsController.scopedReports;
     final summary = reportsController.scopedSummary;
-    final clientFilter = reportsController.clientFilter;
+    final patientFilter = reportsController.patientFilter;
     final shell = AppShell.of(context);
     final isCompact = Breakpoints.isCompact(context);
 
@@ -68,17 +69,17 @@ class DashboardScreen extends StatelessWidget {
               children: [
                 _Welcome(
                   summary: summary,
-                  clientFilter: clientFilter,
+                  patientFilter: patientFilter,
                   onNewReport: shell.startNewReport,
                   onShowAll: () => shell.goTo(ShellDestination.reports),
                 ),
-                _ClientSelector(
-                  clients: reportsController.clients,
-                  selected: clientFilter,
-                  hasReportsWithoutClient:
-                      reportsController.hasReportsWithoutClient,
+                _PatientSelector(
+                  patients: reportsController.patients,
+                  selected: patientFilter,
+                  hasReportsWithoutPatient:
+                      reportsController.hasReportsWithoutPatient,
                   reportCountFor: reportsController.reportCountFor,
-                  onSelected: reportsController.selectClient,
+                  onSelected: reportsController.selectPatient,
                 ),
                 _Indicators(summary: summary),
                 ResponsiveColumns(
@@ -136,13 +137,13 @@ class DashboardScreen extends StatelessWidget {
 class _Welcome extends StatelessWidget {
   const _Welcome({
     required this.summary,
-    required this.clientFilter,
+    required this.patientFilter,
     required this.onNewReport,
     required this.onShowAll,
   });
 
   final DashboardSummary summary;
-  final ClientFilter clientFilter;
+  final PatientFilter patientFilter;
   final VoidCallback onNewReport;
   final VoidCallback onShowAll;
 
@@ -150,10 +151,10 @@ class _Welcome extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final count = summary.reportCount;
-    final scope = switch (clientFilter) {
-      AllClients() => null,
-      WithoutClient() => 'Sem cliente',
-      SingleClient(:final client) => client,
+    final scope = switch (patientFilter) {
+      AllPatients() => null,
+      WithoutPatient() => 'Sem paciente',
+      SinglePatient(:final patient) => patient,
     };
 
     return Wrap(
@@ -200,26 +201,26 @@ class _Welcome extends StatelessWidget {
   }
 }
 
-class _ClientSelector extends StatefulWidget {
-  const _ClientSelector({
-    required this.clients,
+class _PatientSelector extends StatefulWidget {
+  const _PatientSelector({
+    required this.patients,
     required this.selected,
-    required this.hasReportsWithoutClient,
+    required this.hasReportsWithoutPatient,
     required this.reportCountFor,
     required this.onSelected,
   });
 
-  final List<String> clients;
-  final ClientFilter selected;
-  final bool hasReportsWithoutClient;
-  final int Function(ClientFilter filter) reportCountFor;
-  final ValueChanged<ClientFilter> onSelected;
+  final List<String> patients;
+  final PatientFilter selected;
+  final bool hasReportsWithoutPatient;
+  final int Function(PatientFilter filter) reportCountFor;
+  final ValueChanged<PatientFilter> onSelected;
 
   @override
-  State<_ClientSelector> createState() => _ClientSelectorState();
+  State<_PatientSelector> createState() => _PatientSelectorState();
 }
 
-class _ClientSelectorState extends State<_ClientSelector> {
+class _PatientSelectorState extends State<_PatientSelector> {
   static const _searchThreshold = 8;
 
   final _searchController = TextEditingController();
@@ -230,18 +231,18 @@ class _ClientSelectorState extends State<_ClientSelector> {
     super.dispose();
   }
 
-  List<String> get _visibleClients {
+  List<String> get _visiblePatients {
     final query = _searchController.text.trim().toLowerCase();
-    if (query.isEmpty) return widget.clients;
+    if (query.isEmpty) return widget.patients;
     return [
-      for (final client in widget.clients)
-        if (client.toLowerCase().contains(query) ||
-            widget.selected == ClientFilter.single(client))
-          client,
+      for (final patient in widget.patients)
+        if (patient.toLowerCase().contains(query) ||
+            widget.selected == PatientFilter.single(patient))
+          patient,
     ];
   }
 
-  Widget _chip(ClientFilter filter, String label, {IconData? icon}) {
+  Widget _chip(PatientFilter filter, String label, {IconData? icon}) {
     final selected = widget.selected == filter;
     return ChoiceChip(
       avatar: icon == null ? null : Icon(icon, size: 18),
@@ -249,63 +250,63 @@ class _ClientSelectorState extends State<_ClientSelector> {
       selected: selected,
       showCheckmark: icon == null,
       onSelected: (_) =>
-          widget.onSelected(selected ? const ClientFilter.all() : filter),
+          widget.onSelected(selected ? const PatientFilter.all() : filter),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final clients = widget.clients;
-    final visibleClients = _visibleClients;
+    final patients = widget.patients;
+    final visiblePatients = _visiblePatients;
 
     return SectionCard(
-      title: 'Clientes',
+      title: 'Pacientes',
       icon: Icons.people_alt_outlined,
-      trailing: widget.selected is AllClients
+      trailing: widget.selected is AllPatients
           ? null
           : TextButton(
-              onPressed: () => widget.onSelected(const ClientFilter.all()),
+              onPressed: () => widget.onSelected(const PatientFilter.all()),
               child: const Text('Limpar filtro'),
             ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          if (clients.isEmpty)
+          if (patients.isEmpty)
             Text(
-              'Informe o cliente ao analisar um laudo para ver o painel de '
-              'cada cliente separadamente.',
+              'Informe o paciente ao analisar um laudo para ver o painel de '
+              'cada paciente separadamente.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-          if (clients.length > _searchThreshold)
+          if (patients.length > _searchThreshold)
             TextField(
               controller: _searchController,
               onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(
                 isDense: true,
-                hintText: 'Buscar cliente',
+                hintText: 'Buscar paciente',
                 prefixIcon: Icon(Icons.search),
               ),
             ),
-          if (clients.isNotEmpty)
+          if (patients.isNotEmpty)
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 _chip(
-                  const ClientFilter.all(),
+                  const PatientFilter.all(),
                   'Todos',
                   icon: Icons.groups_outlined,
                 ),
-                for (final client in visibleClients)
-                  _chip(ClientFilter.single(client), client),
-                if (widget.hasReportsWithoutClient)
+                for (final patient in visiblePatients)
+                  _chip(PatientFilter.single(patient), patient),
+                if (widget.hasReportsWithoutPatient)
                   _chip(
-                    const ClientFilter.withoutClient(),
-                    'Sem cliente',
+                    const PatientFilter.withoutPatient(),
+                    'Sem paciente',
                     icon: Icons.person_off_outlined,
                   ),
               ],
@@ -508,54 +509,34 @@ class _Indicators extends StatelessWidget {
 
   final DashboardSummary summary;
 
-  static const _spacing = 16.0;
-
   @override
   Widget build(BuildContext context) {
-    final cards = [
-      StatCard(
-        icon: Icons.description_outlined,
-        value: '${summary.reportCount}',
-        label: 'Laudos analisados',
-      ),
-      StatCard(
-        icon: Icons.event_available_outlined,
-        value: '${summary.recentReportCount}',
-        label: 'Nos últimos 7 dias',
-        tooltip: 'Laudos analisados na última semana',
-      ),
-      StatCard(
-        icon: Icons.groups_outlined,
-        value: '${summary.sessionCount}',
-        label: 'Sessões registradas',
-        tooltip: 'Total de sessões de atendimento citadas nos laudos',
-      ),
-      StatCard(
-        icon: Icons.assignment_outlined,
-        value: '${summary.testCount}',
-        label: 'Testes aplicados',
-        tooltip: 'Testes psicológicos citados nos laudos',
-      ),
-    ];
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = switch (constraints.maxWidth) {
-          > 860 => 4,
-          > 420 => 2,
-          _ => 1,
-        };
-        final cardWidth =
-            (constraints.maxWidth - _spacing * (columns - 1)) / columns;
-
-        return Wrap(
-          spacing: _spacing,
-          runSpacing: _spacing,
-          children: [
-            for (final card in cards) SizedBox(width: cardWidth, child: card),
-          ],
-        );
-      },
+    return StatCardGrid(
+      cards: [
+        StatCard(
+          icon: Icons.description_outlined,
+          value: '${summary.reportCount}',
+          label: 'Laudos analisados',
+        ),
+        StatCard(
+          icon: Icons.event_available_outlined,
+          value: '${summary.recentReportCount}',
+          label: 'Nos últimos 7 dias',
+          tooltip: 'Laudos analisados na última semana',
+        ),
+        StatCard(
+          icon: Icons.groups_outlined,
+          value: '${summary.sessionCount}',
+          label: 'Sessões registradas',
+          tooltip: 'Total de sessões de atendimento citadas nos laudos',
+        ),
+        StatCard(
+          icon: Icons.assignment_outlined,
+          value: '${summary.testCount}',
+          label: 'Testes aplicados',
+          tooltip: 'Testes psicológicos citados nos laudos',
+        ),
+      ],
     );
   }
 }

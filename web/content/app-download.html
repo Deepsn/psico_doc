@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Baixar PsicoDoc</title>
-    <meta name="description" content="Baixe o aplicativo PsicoDoc para Android.">
+    <meta name="description" content="Baixe o aplicativo PsicoDoc para Android e iPhone.">
     <meta name="theme-color" content="#2E6F73">
     <link rel="icon" type="image/png" href="/favicon.png">
     <style>
@@ -113,8 +113,32 @@
             border-color: var(--primary);
         }
 
-        .note {
+        body[data-platform="ios"] .download-ios,
+        body[data-platform="ios"] .note-ios,
+        body[data-platform="android"] .download-android,
+        body[data-platform="android"] .note-android {
+            order: -1;
+        }
+
+        body[data-platform="ios"] .download-android,
+        body[data-platform="android"] .download-ios {
+            color: var(--primary-dark);
+            background: var(--primary-light);
+        }
+
+        body[data-platform="ios"] .download-android:hover,
+        body[data-platform="android"] .download-ios:hover {
+            background: #CFE6E6;
+        }
+
+        .notes {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
             margin-top: 20px;
+        }
+
+        .note {
             font-size: 0.85rem;
             color: var(--muted);
             line-height: 1.5;
@@ -131,16 +155,24 @@
     <main class="card">
         <img class="logo" src="/icons/Icon-192.png" alt="Ícone do PsicoDoc">
         <h1>PsicoDoc</h1>
-        <p class="tagline">Baixe a versão mais recente do aplicativo para Android.</p>
+        <p class="tagline">Baixe a versão mais recente do aplicativo para Android ou iPhone.</p>
 
         <div class="actions">
-            <a class="button button-primary"
+            <a class="button button-primary download-android"
                href="https://github.com/Deepsn/psico_doc/releases/latest/download/psico_doc.apk"
                download>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/>
                 </svg>
-                Baixar APK
+                Baixar para Android (APK)
+            </a>
+            <a class="button button-primary download-ios"
+               href="https://github.com/Deepsn/psico_doc/releases/latest/download/psico_doc-unsigned.ipa"
+               download>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/>
+                </svg>
+                Baixar para iPhone (IPA)
             </a>
             <a class="button button-secondary"
                href="https://github.com/Deepsn/psico_doc"
@@ -152,15 +184,36 @@
             </a>
         </div>
 
-        <p class="note">
-            Ao instalar, permita a instalação de apps de fontes desconhecidas
-            nas configurações do Android, se solicitado.
-        </p>
+        <div class="notes">
+            <p class="note note-android">
+                <strong>Android:</strong> ao instalar, permita a instalação de
+                apps de fontes desconhecidas nas configurações, se solicitado.
+            </p>
+            <p class="note note-ios">
+                <strong>iPhone:</strong> o app ainda não está na App Store e
+                vem sem assinatura. Instale com o AltStore ou o Sideloadly, que
+                assinam o app com o seu Apple ID. Com um Apple ID gratuito, é
+                preciso renovar a assinatura a cada 7 dias.
+            </p>
+        </div>
     </main>
 
     <footer>
         <a href="https://github.com/Deepsn/psico_doc/releases" target="_blank" rel="noopener"
            style="color: inherit;">Todas as versões</a>
     </footer>
+
+    <script>
+        (function () {
+            var agent = navigator.userAgent;
+            // Safari on iPadOS reports itself as a Mac; touch support tells them apart.
+            var isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+            if (/iPhone|iPad|iPod/.test(agent) || isIPadOS) {
+                document.body.dataset.platform = 'ios';
+            } else if (/Android/.test(agent)) {
+                document.body.dataset.platform = 'android';
+            }
+        })();
+    </script>
 </body>
 </html>

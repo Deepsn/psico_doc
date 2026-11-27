@@ -5,6 +5,7 @@ import '../models/app_settings.dart';
 class SettingsStorage {
   static const _useLanguageModelKey = 'useLanguageModel';
   static const _languageModelSourceKey = 'languageModelSource';
+  static const _syncPatientsKey = 'syncPatients';
 
   Future<AppSettings> load() async {
     final preferences = await SharedPreferences.getInstance();
@@ -15,6 +16,7 @@ class SettingsStorage {
         (value) => value.name == source,
         orElse: () => LanguageModelSource.onDevice,
       ),
+      syncPatients: preferences.getBool(_syncPatientsKey) ?? false,
     );
   }
 
@@ -25,5 +27,6 @@ class SettingsStorage {
       _languageModelSourceKey,
       settings.languageModelSource.name,
     );
+    await preferences.setBool(_syncPatientsKey, settings.syncPatients);
   }
 }

@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../controllers/auth_controller.dart';
 import '../../../controllers/gemma_model_controller.dart';
+import '../../../controllers/patients_controller.dart';
+import '../../../controllers/report_shares_controller.dart';
 import '../../../controllers/settings_controller.dart';
 import '../../../models/app_settings.dart';
 import '../../../services/on_device_gemma.dart';
@@ -10,6 +12,8 @@ import '../../widgets/responsive_list_view.dart';
 import '../../widgets/section_card.dart';
 import '../auth/auth_gate.dart';
 import '../templates/templates_screen.dart';
+import 'patient_sync_section.dart';
+import 'shared_links_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -18,6 +22,10 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final settingsController = context.watch<SettingsController>();
     final settings = settingsController.settings;
+    final canShare = context.watch<ReportSharesController>().canShare;
+    final canSyncPatients = context.select<PatientsController, bool>(
+      (patients) => patients.canSync,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -74,6 +82,21 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
+          if (canSyncPatients) const PatientSyncSection(),
+          if (canShare)
+            SectionCard(
+              title: 'Compartilhamento',
+              icon: Icons.share_outlined,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Links compartilhados'),
+                subtitle: const Text(
+                  'Veja e revogue os links enviados aos pacientes.',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => openSharedLinks(context),
+              ),
+            ),
           const SectionCard(
             title: 'Sobre',
             icon: Icons.info_outline,

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../controllers/report_shares_controller.dart';
 import '../../../controllers/reports_controller.dart';
 import '../../../models/analyzed_report.dart';
 import '../../formatters.dart';
 import 'anonymized_text_tab.dart';
 import 'export_report_screen.dart';
 import 'privacy_tab.dart';
+import 'share_report_sheet.dart';
 import 'structured_data_tab.dart';
 import 'summary_tab.dart';
 
@@ -19,7 +21,10 @@ Future<bool> confirmDeleteReport(
     context: context,
     builder: (context) => AlertDialog(
       title: const Text('Excluir análise?'),
-      content: const Text('Esta análise será removida do painel.'),
+      content: const Text(
+        'Esta análise será removida do painel e os links compartilhados '
+        'com o paciente serão revogados.',
+      ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
@@ -33,9 +38,13 @@ Future<bool> confirmDeleteReport(
     ),
   );
   if (confirmed != true || !context.mounted) return false;
+  final shares = context.read<ReportSharesController>();
   final error = await context.read<ReportsController>().remove(report);
-  if (error != null && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+  final shareError = error == null ? await shares.revokeAllFor(report) : null;
+  if ((error ?? shareError) case final message? when context.mounted) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
   return error == null;
 }
@@ -186,6 +195,7 @@ class _ReportHeader extends StatelessWidget {
     final symptomCount = report.semanticAnalysis.symptoms.length;
     final period = formatPeriod(data.dates.map((date) => date.date));
     final reports = context.watch<ReportsController>();
+    final canShare = context.watch<ReportSharesController>().canShare;
 
     final actions = Wrap(
       spacing: 8,
@@ -205,6 +215,12 @@ class _ReportHeader extends StatelessWidget {
           icon: const Icon(Icons.file_download_outlined),
           label: const Text('Exportar'),
         ),
+        if (canShare)
+          FilledButton.tonalIcon(
+            onPressed: () => showShareReportSheet(context, report),
+            icon: const Icon(Icons.share_outlined),
+            label: const Text('Compartilhar'),
+          ),
         if (reports.canPublish) _PublishButton(report: report),
         if (onDelete case final onDelete?)
           OutlinedButton.icon(
@@ -234,7 +250,10 @@ class _ReportHeader extends StatelessWidget {
                   if (showTitle)
                     Text(report.title, style: theme.textTheme.headlineSmall),
                   Text(
-                    'Analisado em ${formatDateTime(report.createdAt)}',
+                    [
+                      ?report.patient,
+                      'Analisado em ${formatDateTime(report.createdAt)}',
+                    ].join(' · '),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -254,12 +273,12 @@ class _ReportHeader extends StatelessWidget {
               if (sessionCount != null)
                 _MetaPill(
                   icon: Icons.groups_outlined,
-                  label: _plural(sessionCount, 'sessão', 'sessões'),
+                  label: formatCount(sessionCount, 'sessão', 'sessões'),
                 ),
               if (testCount > 0)
                 _MetaPill(
                   icon: Icons.assignment_outlined,
-                  label: _plural(
+                  label: formatCount(
                     testCount,
                     'teste aplicado',
                     'testes aplicados',
@@ -268,7 +287,7 @@ class _ReportHeader extends StatelessWidget {
               if (symptomCount > 0)
                 _MetaPill(
                   icon: Icons.monitor_heart_outlined,
-                  label: _plural(
+                  label: formatCount(
                     symptomCount,
                     'sintoma identificado',
                     'sintomas identificados',
@@ -317,9 +336,6 @@ class _PublishButton extends StatelessWidget {
     );
   }
 }
-
-String _plural(int count, String singular, String plural) =>
-    '$count ${count == 1 ? singular : plural}';
 
 class _MetaPill extends StatelessWidget {
   const _MetaPill({required this.icon, required this.label});
