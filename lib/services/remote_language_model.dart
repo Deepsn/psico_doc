@@ -4,31 +4,64 @@ import 'package:ai_sdk_dart/ai_sdk_dart.dart';
 import 'package:ai_sdk_openai/ai_sdk_openai.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../nlp/semantic/text_generator.dart';
+
+typedef ApiKeyProvider = FutureOr<String?> Function();
 
 class RemoteLanguageModel implements TextGenerator {
   RemoteLanguageModel({
     required String url,
     required this.model,
     String? apiKey,
+    ApiKeyProvider? apiKeyProvider,
     http.Client? httpClient,
   }) : baseUrl = _baseUrl(url),
-       _apiKey = apiKey ?? '',
-       _httpClient = httpClient ?? http.Client(),
-       _provider = OpenAIProvider(baseUrl: _baseUrl(url), apiKey: apiKey ?? '');
+       _apiKeyProvider = apiKeyProvider ?? (() => apiKey),
+       _httpClient = httpClient ?? http.Client() {
+    _provider = OpenAIProvider(
+      baseUrl: baseUrl,
+      credentialProvider: _apiKeyProvider,
+    );
+  }
+
+  static const proxyFunctionName = 'ai-proxy';
 
   final String baseUrl;
   final String model;
-  final String _apiKey;
+  final ApiKeyProvider _apiKeyProvider;
   final http.Client _httpClient;
-  final OpenAIProvider _provider;
+  late final OpenAIProvider _provider;
 
-  static RemoteLanguageModel? fromEnv() {
-    final url = dotenv.maybeGet('AI_API_URL')?.trim() ?? '';
+  static RemoteLanguageModel? fromEnv(SupabaseClient supabase) {
     final model = dotenv.maybeGet('AI_MODEL')?.trim() ?? '';
-    if (url.isEmpty || model.isEmpty) return null;
-    return RemoteLanguageModel(url: url, model: model);
+    if (model.isEmpty) return null;
+
+    final directUrl = dotenv.maybeGet('AI_API_URL')?.trim() ?? '';
+    if (directUrl.isNotEmpty) {
+      return RemoteLanguageModel(
+        url: directUrl,
+        model: model,
+        apiKey: dotenv.maybeGet('AI_API_KEY')?.trim(),
+      );
+    }
+
+    final supabaseUrl = dotenv.maybeGet('SUPABASE_URL')?.trim() ?? '';
+    if (supabaseUrl.isEmpty) return null;
+    return RemoteLanguageModel(
+      url: '${_baseUrl(supabaseUrl)}/functions/v1/$proxyFunctionName/v1',
+      model: model,
+      apiKeyProvider: () => _accessToken(supabase.auth),
+    );
+  }
+
+  static Future<String?> _accessToken(GoTrueClient auth) async {
+    final session = auth.currentSession;
+    if (session == null) return null;
+    if (!session.isExpired) return session.accessToken;
+    final refreshed = await auth.refreshSession();
+    return refreshed.session?.accessToken;
   }
 
   static String _baseUrl(String url) => url
@@ -45,11 +78,13 @@ class RemoteLanguageModel implements TextGenerator {
 
     final http.Response response;
     try {
+      final apiKey = await _apiKeyProvider();
       response = await _httpClient
           .get(
             uri,
             headers: {
-              if (_apiKey.isNotEmpty) 'Authorization': 'Bearer $_apiKey',
+              if (apiKey != null && apiKey.isNotEmpty)
+                'Authorization': 'Bearer $apiKey',
             },
           )
           .timeout(const Duration(seconds: 10));
@@ -59,6 +94,9 @@ class RemoteLanguageModel implements TextGenerator {
       throw StateError('não foi possível falar com a IA em $host: $error');
     }
 
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      throw StateError('acesso à IA em $host negado; faça login novamente');
+    }
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw StateError(
         'a IA em $host respondeu com erro ${response.statusCode}',

@@ -35,7 +35,6 @@ jobs:
           cat > .env <<EOF
           SUPABASE_URL=${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY=${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-          AI_API_URL=${{ secrets.AI_API_URL }}
           AI_MODEL=${{ secrets.AI_MODEL }}
           SHARE_BASE_URL=https://psicodoc-three.vercel.app
           EOF
@@ -73,7 +72,6 @@ jobs:
           cat > .env <<EOF
           SUPABASE_URL=${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY=${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-          AI_API_URL=${{ secrets.AI_API_URL }}
           AI_MODEL=${{ secrets.AI_MODEL }}
           SHARE_BASE_URL=https://psicodoc-three.vercel.app
           EOF

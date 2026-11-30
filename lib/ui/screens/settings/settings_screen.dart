@@ -168,8 +168,8 @@ class _SourcePicker extends StatelessWidget {
         if (!gemmaModel.isRemoteAvailable) ...[
           const SizedBox(height: 8),
           Text(
-            'Para usar a IA na nuvem, defina AI_API_URL, AI_API_KEY e '
-            'AI_MODEL no arquivo .env.',
+            'Para usar a IA na nuvem, defina AI_MODEL no arquivo .env. '
+            'Sem AI_API_URL, o app usa o proxy ai-proxy do Supabase.',
             style: theme.textTheme.bodySmall,
           ),
         ],

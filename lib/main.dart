@@ -35,7 +35,7 @@ Future<void> main() async {
   final gemmaModelController = GemmaModelController(
     OnDeviceGemma(),
     settings: settingsController,
-    remote: RemoteLanguageModel.fromEnv(),
+    remote: RemoteLanguageModel.fromEnv(Supabase.instance.client),
   );
   await gemmaModelController.initialize();
 

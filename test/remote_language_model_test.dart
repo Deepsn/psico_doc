@@ -55,6 +55,32 @@ void main() {
     expect(requests.single.headers['Authorization'], 'Bearer secret');
   });
 
+  test('sends the current token from the api key provider', () async {
+    var token = 'first';
+    final remote = RemoteLanguageModel(
+      url: 'https://project.supabase.co/functions/v1/ai-proxy/v1',
+      model: 'test-model',
+      apiKeyProvider: () async => token,
+      httpClient: MockClient((request) async {
+        requests.add(request);
+        return http.Response('{"data": []}', 200);
+      }),
+    );
+
+    await remote.checkConnection();
+    token = 'refreshed';
+    await remote.checkConnection();
+
+    expect(requests.map((request) => request.headers['Authorization']), [
+      'Bearer first',
+      'Bearer refreshed',
+    ]);
+    expect(
+      requests.first.url.toString(),
+      'https://project.supabase.co/functions/v1/ai-proxy/v1/models',
+    );
+  });
+
   test('is not ready when the url test fails', () async {
     final controller = GemmaModelController(
       OnDeviceGemma(),
