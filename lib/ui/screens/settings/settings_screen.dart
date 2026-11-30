@@ -12,6 +12,7 @@ import '../../widgets/responsive_list_view.dart';
 import '../../widgets/section_card.dart';
 import '../auth/auth_gate.dart';
 import '../templates/templates_screen.dart';
+import 'change_password_dialog.dart';
 import 'patient_sync_section.dart';
 import 'shared_links_screen.dart';
 
@@ -23,6 +24,9 @@ class SettingsScreen extends StatelessWidget {
     final settingsController = context.watch<SettingsController>();
     final settings = settingsController.settings;
     final canShare = context.watch<ReportSharesController>().canShare;
+    final hasPassword = context.select<AuthController, bool>(
+      (auth) => auth.hasPassword,
+    );
     final canSyncPatients = context.select<PatientsController, bool>(
       (patients) => patients.canSync,
     );
@@ -95,6 +99,18 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => openSharedLinks(context),
+              ),
+            ),
+          if (hasPassword)
+            SectionCard(
+              title: 'Conta',
+              icon: Icons.manage_accounts_outlined,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Alterar senha'),
+                subtitle: const Text('Defina uma nova senha de acesso.'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => showChangePasswordDialog(context),
               ),
             ),
           const SectionCard(

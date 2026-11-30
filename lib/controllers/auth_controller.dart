@@ -34,6 +34,7 @@ class AuthController extends ChangeNotifier {
   AuthStatus _status = AuthStatus.loading;
   String? _userId;
   String? _email;
+  var _hasPassword = false;
   Set<String> _permissions = const {};
   String? _permissionsError;
   int _request = 0;
@@ -41,6 +42,7 @@ class AuthController extends ChangeNotifier {
   AuthStatus get status => _status;
   String? get userId => _userId;
   String? get email => _email;
+  bool get hasPassword => _hasPassword;
   Set<String> get permissions => Set.unmodifiable(_permissions);
 
   String? get permissionsError => _permissionsError;
@@ -66,6 +68,7 @@ class AuthController extends ChangeNotifier {
       notifyListeners();
     }
     _email = user.email;
+    _hasPassword = _hasEmailIdentity(user);
 
     try {
       final row = await _client!
@@ -82,6 +85,17 @@ class AuthController extends ChangeNotifier {
     }
     _status = AuthStatus.signedIn;
     notifyListeners();
+  }
+
+  bool _hasEmailIdentity(User user) {
+    final identities = user.identities;
+    if (identities != null && identities.isNotEmpty) {
+      return identities.any((identity) => identity.provider == 'email');
+    }
+    final providers = user.appMetadata['providers'];
+    return providers is List
+        ? providers.contains('email')
+        : user.appMetadata['provider'] == 'email';
   }
 
   Future<void> retryPermissions() async {
@@ -109,6 +123,43 @@ class AuthController extends ChangeNotifier {
       };
     } catch (_) {
       return 'Não foi possível entrar. Verifique sua conexão.';
+    }
+  }
+
+  Future<String?> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final email = _email;
+    if (email == null || !_hasPassword) {
+      return 'Esta conta não usa senha.';
+    }
+    try {
+      // Re-authenticating confirms the current password and gives a fresh
+      // session, which Supabase requires when "secure password change" is on.
+      await _client!.auth.signInWithPassword(
+        email: email,
+        password: currentPassword,
+      );
+    } on AuthException catch (error) {
+      return error.code == 'invalid_credentials'
+          ? 'Senha atual incorreta.'
+          : 'Não foi possível verificar a senha atual: ${error.message}';
+    } catch (_) {
+      return 'Não foi possível alterar a senha. Verifique sua conexão.';
+    }
+    try {
+      await _client.auth.updateUser(UserAttributes(password: newPassword));
+      return null;
+    } on AuthException catch (error) {
+      return switch (error.code) {
+        'same_password' => 'A nova senha deve ser diferente da atual.',
+        'weak_password' =>
+          'Senha fraca demais. Use uma senha mais longa e variada.',
+        _ => 'Não foi possível alterar a senha: ${error.message}',
+      };
+    } catch (_) {
+      return 'Não foi possível alterar a senha. Verifique sua conexão.';
     }
   }
 
