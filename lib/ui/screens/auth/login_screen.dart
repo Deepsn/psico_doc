@@ -26,6 +26,20 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  Future<void> _signInWithGoogle() async {
+    if (_submitting) return;
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    final error = await context.read<AuthController>().signInWithGoogle();
+    if (!mounted) return;
+    setState(() {
+      _submitting = false;
+      _error = error;
+    });
+  }
+
   Future<void> _submit() async {
     if (_submitting || !_formKey.currentState!.validate()) return;
     setState(() {
@@ -141,6 +155,26 @@ class _LoginScreenState extends State<LoginScreen> {
                                 )
                               : const Text('Entrar'),
                         ),
+                        if (AuthController.supportsGoogleSignIn) ...[
+                          const _OrDivider(),
+                          OutlinedButton.icon(
+                            onPressed: _submitting ? null : _signInWithGoogle,
+                            icon: const Text(
+                              'G',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                              ),
+                            ),
+                            label: const Text('Continuar com Google'),
+                          ),
+                          Text(
+                            'Ainda não tem conta? Entre com o Google para '
+                            'criá-la automaticamente.',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -150,6 +184,22 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _OrDivider extends StatelessWidget {
+  const _OrDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      spacing: 12,
+      children: [
+        const Expanded(child: Divider()),
+        Text('ou', style: Theme.of(context).textTheme.bodySmall),
+        const Expanded(child: Divider()),
+      ],
     );
   }
 }

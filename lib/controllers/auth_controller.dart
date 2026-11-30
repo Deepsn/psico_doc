@@ -12,6 +12,8 @@ abstract final class AppPermissions {
 
 enum AuthStatus { loading, signedOut, signedIn }
 
+const _mobileOAuthRedirect = 'psicodoc://login-callback';
+
 class AuthController extends ChangeNotifier {
   AuthController(SupabaseClient client) : _client = client {
     _subscription = client.auth.onAuthStateChange.listen(
@@ -43,6 +45,11 @@ class AuthController extends ChangeNotifier {
   String? get userId => _userId;
   String? get email => _email;
   bool get hasPassword => _hasPassword;
+
+  static bool get supportsGoogleSignIn =>
+      kIsWeb ||
+      defaultTargetPlatform == TargetPlatform.android ||
+      defaultTargetPlatform == TargetPlatform.iOS;
   Set<String> get permissions => Set.unmodifiable(_permissions);
 
   String? get permissionsError => _permissionsError;
@@ -126,6 +133,20 @@ class AuthController extends ChangeNotifier {
     }
   }
 
+  Future<String?> signInWithGoogle() async {
+    try {
+      final launched = await _client!.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: kIsWeb ? Uri.base.origin : _mobileOAuthRedirect,
+      );
+      return launched ? null : 'Não foi possível abrir o login do Google.';
+    } on AuthException catch (error) {
+      return 'Não foi possível entrar com o Google: ${error.message}';
+    } catch (_) {
+      return 'Não foi possível entrar com o Google. Verifique sua conexão.';
+    }
+  }
+
   Future<String?> changePassword({
     required String currentPassword,
     required String newPassword,
@@ -177,6 +198,7 @@ class AuthController extends ChangeNotifier {
     _request++;
     _userId = null;
     _email = null;
+    _hasPassword = false;
     _permissions = const {};
     _permissionsError = null;
     _status = AuthStatus.signedOut;
