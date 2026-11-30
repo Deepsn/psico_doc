@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Política de Privacidade · PsicoDoc</title>
+    <meta name="description" content="Como o PsicoDoc coleta, usa e protege dados pessoais.">
+    <meta name="theme-color" content="#2E6F73">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <style>
+        :root {
+            --primary: #2E6F73;
+            --primary-dark: #1F5154;
+            --primary-light: #E3F1F1;
+            --text: #1B2B2C;
+            --muted: #5B6B6C;
+            --surface: #FFFFFF;
+            --border: #D3DFE0;
+            --page: #F7FAFA;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --primary: #7CC3C6;
+                --primary-dark: #A6DADC;
+                --primary-light: #16302F;
+                --text: #E3ECEC;
+                --muted: #A3B3B4;
+                --surface: #152122;
+                --border: #2B3D3E;
+                --page: #0E1718;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 24px 16px 48px;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.65;
+            color: var(--text);
+            background: radial-gradient(circle at top, var(--primary-light), var(--page) 480px);
+        }
+
+        main {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 40px clamp(20px, 5vw, 48px);
+            background: var(--surface);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(46, 111, 115, 0.15);
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        header img {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+        }
+
+        h1 {
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            line-height: 1.2;
+            color: var(--primary-dark);
+        }
+
+        .updated {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        nav.toc {
+            margin: 28px 0 8px;
+            padding: 16px 20px;
+            background: var(--primary-light);
+            border-radius: 14px;
+        }
+
+        nav.toc ol {
+            padding-left: 20px;
+            columns: 2 220px;
+            font-size: 0.92rem;
+        }
+
+        h2 {
+            margin: 36px 0 12px;
+            font-size: 1.2rem;
+            color: var(--primary-dark);
+            scroll-margin-top: 16px;
+        }
+
+        h3 {
+            margin: 20px 0 6px;
+            font-size: 1rem;
+        }
+
+        p, ul {
+            margin-bottom: 12px;
+        }
+
+        ul {
+            padding-left: 22px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        a {
+            color: var(--primary);
+        }
+
+        .callout {
+            margin: 20px 0;
+            padding: 16px 20px;
+            border-left: 4px solid var(--primary);
+            background: var(--primary-light);
+            border-radius: 0 12px 12px 0;
+        }
+
+        table {
+            width: 100%;
+            margin: 12px 0 16px;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            text-align: left;
+            vertical-align: top;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        footer {
+            max-width: 760px;
+            margin: 24px auto 0;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        footer a {
+            color: inherit;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <header>
+            <img src="/icons/Icon-192.png" alt="Ícone do PsicoDoc">
+            <div>
+                <h1>Política de Privacidade</h1>
+                <p class="updated">Última atualização: 30 de novembro de 2026</p>
+            </div>
+        </header>
+
+        <div class="callout">
+            O PsicoDoc foi feito para que o texto dos laudos fique no seu
+            dispositivo. Nada sai dele sem uma ação sua, e o que vai para a
+            nuvem passa antes pela anonimização automática.
+        </div>
+
+        <nav class="toc" aria-label="Sumário">
+            <ol>
+                <li><a href="#quem-somos">Quem somos</a></li>
+                <li><a href="#dados">Dados que tratamos</a></li>
+                <li><a href="#dispositivo">O que fica no dispositivo</a></li>
+                <li><a href="#nuvem">O que vai para a nuvem</a></li>
+                <li><a href="#ia">Inteligência artificial</a></li>
+                <li><a href="#compartilhamento">Links para pacientes</a></li>
+                <li><a href="#operadores">Serviços de terceiros</a></li>
+                <li><a href="#bases-legais">Bases legais</a></li>
+                <li><a href="#retencao">Retenção e exclusão</a></li>
+                <li><a href="#seguranca">Segurança</a></li>
+                <li><a href="#direitos">Seus direitos</a></li>
+                <li><a href="#pacientes">Dados de pacientes</a></li>
+                <li><a href="#alteracoes">Alterações</a></li>
+                <li><a href="#contato">Contato</a></li>
+            </ol>
+        </nav>
+
+        <h2 id="quem-somos">1. Quem somos</h2>
+        <p>
+            O PsicoDoc é um protótipo acadêmico de aplicativo que ajuda
+            psicólogos a anonimizar, estruturar e resumir laudos psicológicos.
+            Esta política explica quais dados pessoais o aplicativo e o site
+            <a href="/app-download">do PsicoDoc</a> tratam, para quê e quais
+            direitos você tem, conforme a Lei Geral de Proteção de Dados
+            (Lei nº 13.709/2018, LGPD).
+        </p>
+
+        <h2 id="dados">2. Dados que tratamos</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Categoria</th>
+                        <th>Dados</th>
+                        <th>Origem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Conta</td>
+                        <td>E-mail, identificador da conta, senha (guardada
+                            apenas como hash) e permissões de acesso.</td>
+                        <td>Você, no cadastro.</td>
+                    </tr>
+                    <tr>
+                        <td>Login com Google</td>
+                        <td>Nome, e-mail, foto de perfil e identificador da
+                            conta Google.</td>
+                        <td>Google, com a sua autorização.</td>
+                    </tr>
+                    <tr>
+                        <td>Laudos</td>
+                        <td>Texto do laudo, título e resultados da análise
+                            (dados estruturados, resumo, temas, sintomas).</td>
+                        <td>Você, ao importar ou colar um laudo.</td>
+                    </tr>
+                    <tr>
+                        <td>Pacientes e agenda</td>
+                        <td>Nome do paciente, anotações e consultas (data,
+                            duração, situação, observações).</td>
+                        <td>Você, ao cadastrar.</td>
+                    </tr>
+                    <tr>
+                        <td>Uso técnico</td>
+                        <td>Registros de acesso mantidos pelos provedores de
+                            infraestrutura (endereço IP, data e hora,
+                            navegador).</td>
+                        <td>Gerados automaticamente.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p>
+            Não usamos ferramentas de análise de comportamento, publicidade
+            ou rastreamento, e não vendemos nem alugamos dados.
+        </p>
+
+        <h2 id="dispositivo">3. O que fica no dispositivo</h2>
+        <p>Ficam apenas no seu aparelho, sem envio a servidores:</p>
+        <ul>
+            <li>o texto original dos laudos, antes da anonimização;</li>
+            <li>os laudos analisados que você não publicar na nuvem;</li>
+            <li>os modelos de laudo e as configurações do aplicativo;</li>
+            <li>o cadastro de pacientes e a agenda, enquanto a sincronização
+                estiver desligada;</li>
+            <li>o modelo de IA baixado para uso no dispositivo e tudo o que
+                ele processa.</li>
+        </ul>
+
+        <h2 id="nuvem">4. O que vai para a nuvem</h2>
+        <p>Só é enviado quando você usa a função correspondente:</p>
+        <ul>
+            <li><strong>Publicar laudo:</strong> título e texto já
+                anonimizados, contagem das informações removidas (sem os
+                valores originais), dados estruturados e análise semântica.</li>
+            <li><strong>Sincronizar pacientes:</strong> nomes, anotações e
+                consultas, para acessá-los em outros aparelhos da mesma
+                conta.</li>
+            <li><strong>Compartilhar com o paciente:</strong> veja a
+                <a href="#compartilhamento">seção 6</a>.</li>
+        </ul>
+        <p>
+            Os dados na nuvem ficam isolados por conta: regras de acesso no
+            banco de dados impedem que um usuário leia os dados de outro.
+        </p>
+
+        <h2 id="ia">5. Inteligência artificial</h2>
+        <p>
+            A análise com IA é opcional e pode ser desligada em
+            <em>Configurações</em>. Você escolhe onde ela roda:
+        </p>
+        <ul>
+            <li><strong>No dispositivo:</strong> o modelo roda no próprio
+                aparelho e nenhum texto é enviado.</li>
+            <li><strong>Na nuvem:</strong> o texto <em>já anonimizado</em> do
+                laudo é enviado a um provedor de modelo de linguagem para gerar
+                o resumo. O texto original nunca é enviado.</li>
+        </ul>
+        <p>
+            A anonimização é automática e pode deixar passar algum dado
+            identificável. Revise o texto anonimizado antes de usar a IA na
+            nuvem, publicar ou compartilhar um laudo.
+        </p>
+
+        <h2 id="compartilhamento">6. Links para pacientes</h2>
+        <p>
+            Ao compartilhar um laudo, é gerado um link com uma cópia apenas
+            do resultado da análise (resumo, pontos principais, sintomas e
+            temas). O texto do laudo e os dados estruturados não são
+            incluídos. Qualquer pessoa com o link consegue abrir o conteúdo,
+            então envie-o apenas ao paciente. O link expira no prazo
+            escolhido (no máximo 90 dias) e pode ser revogado a qualquer
+            momento em <em>Configurações › Links compartilhados</em>.
+        </p>
+
+        <h2 id="operadores">7. Serviços de terceiros</h2>
+        <ul>
+            <li><strong>Supabase:</strong> autenticação e banco de dados da
+                nuvem.</li>
+            <li><strong>Google:</strong> login com conta Google, quando você
+                escolhe essa opção. Recebemos apenas os dados listados na
+                seção 2; o uso pelo Google segue a
+                <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">política
+                de privacidade do Google</a>.</li>
+            <li><strong>Vercel:</strong> hospedagem deste site e das páginas
+                de laudos compartilhados.</li>
+            <li><strong>GitHub:</strong> distribuição dos arquivos de
+                instalação do aplicativo.</li>
+            <li><strong>Provedor de IA na nuvem:</strong> apenas quando a
+                opção "Na nuvem" está ativa, recebendo texto anonimizado.</li>
+        </ul>
+        <p>
+            Esses serviços podem armazenar dados fora do Brasil. Nesses
+            casos, a transferência internacional se apoia em cláusulas
+            contratuais dos próprios provedores, nos termos do art. 33 da
+            LGPD.
+        </p>
+
+        <h2 id="bases-legais">8. Bases legais</h2>
+        <ul>
+            <li><strong>Execução de contrato</strong> (art. 7º, V): criar e
+                manter sua conta e oferecer as funções que você usa.</li>
+            <li><strong>Consentimento</strong> (art. 7º, I): login com Google,
+                IA na nuvem, publicação, sincronização e compartilhamento,
+                que você ativa por escolha própria e pode desativar.</li>
+            <li><strong>Legítimo interesse</strong> (art. 7º, IX): segurança
+                e prevenção de abusos, a partir dos registros técnicos.</li>
+        </ul>
+
+        <h2 id="retencao">9. Retenção e exclusão</h2>
+        <ul>
+            <li>Dados da conta e da nuvem são mantidos enquanto a conta
+                existir. Ao excluir a conta, laudos publicados, pacientes
+                sincronizados e links compartilhados são apagados junto.</li>
+            <li>Links compartilhados deixam de funcionar ao expirar ou ao
+                serem revogados.</li>
+            <li>Pacientes e consultas excluídos ficam marcados como removidos,
+                com as anotações apagadas, para que a exclusão chegue aos
+                seus outros aparelhos.</li>
+            <li>Dados no dispositivo são apagados quando você os exclui ou
+                desinstala o aplicativo.</li>
+            <li>Registros técnicos seguem os prazos dos provedores e, quando
+                aplicável, o prazo de 6 meses do Marco Civil da Internet.</li>
+        </ul>
+
+        <h2 id="seguranca">10. Segurança</h2>
+        <p>
+            Usamos conexões criptografadas (HTTPS), senhas guardadas como
+            hash, isolamento dos dados por conta no banco e tokens
+            aleatórios e com prazo nos links compartilhados. Nenhum sistema é
+            totalmente seguro: se houver um incidente que possa trazer risco
+            relevante, avisaremos os afetados e a ANPD, como exige a LGPD.
+        </p>
+
+        <h2 id="direitos">11. Seus direitos</h2>
+        <p>Pelo art. 18 da LGPD, você pode pedir:</p>
+        <ul>
+            <li>confirmação de que tratamos seus dados e acesso a eles;</li>
+            <li>correção de dados incompletos ou desatualizados;</li>
+            <li>anonimização, bloqueio ou eliminação de dados desnecessários;</li>
+            <li>portabilidade;</li>
+            <li>eliminação dos dados tratados com consentimento e exclusão da
+                conta;</li>
+            <li>informação sobre com quem compartilhamos dados;</li>
+            <li>revogação do consentimento.</li>
+        </ul>
+        <p>
+            Para exercer esses direitos, use o <a href="#contato">contato</a>
+            abaixo. Você também pode reclamar à Autoridade Nacional de
+            Proteção de Dados (<a href="https://www.gov.br/anpd" target="_blank" rel="noopener">ANPD</a>).
+        </p>
+
+        <h2 id="pacientes">12. Dados de pacientes</h2>
+        <p>
+            Quando você registra dados de pacientes, você é o controlador
+            desses dados e responde por ter base legal para tratá-los,
+            inclusive dados de saúde (art. 11 da LGPD), e por cumprir o
+            sigilo profissional previsto no Código de Ética do Psicólogo e
+            nas resoluções do Conselho Federal de Psicologia. O PsicoDoc atua
+            apenas como ferramenta e, para os dados enviados à nuvem, como
+            operador, seguindo as suas instruções. Pedidos de pacientes devem
+            ser dirigidos ao psicólogo responsável.
+        </p>
+
+        <h2 id="alteracoes">13. Alterações</h2>
+        <p>
+            Podemos atualizar esta política. A data no topo mostra a versão
+            em vigor e, em mudanças relevantes, avisaremos pelo aplicativo.
+        </p>
+
+        <h2 id="contato">14. Contato</h2>
+        <p>
+            Dúvidas e pedidos sobre privacidade:
+            <a href="mailto:privacidade@psicodoc.app">privacidade@psicodoc.app</a>.
+        </p>
+    </main>
+
+    <footer>
+        <a href="/termos">Termos de Uso</a> ·
+        <a href="/app-download">Baixar o app</a>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Termos de Uso · PsicoDoc</title>
+    <meta name="description" content="Regras de uso do aplicativo PsicoDoc.">
+    <meta name="theme-color" content="#2E6F73">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <style>
+        :root {
+            --primary: #2E6F73;
+            --primary-dark: #1F5154;
+            --primary-light: #E3F1F1;
+            --text: #1B2B2C;
+            --muted: #5B6B6C;
+            --surface: #FFFFFF;
+            --border: #D3DFE0;
+            --page: #F7FAFA;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --primary: #7CC3C6;
+                --primary-dark: #A6DADC;
+                --primary-light: #16302F;
+                --text: #E3ECEC;
+                --muted: #A3B3B4;
+                --surface: #152122;
+                --border: #2B3D3E;
+                --page: #0E1718;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 24px 16px 48px;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.65;
+            color: var(--text);
+            background: radial-gradient(circle at top, var(--primary-light), var(--page) 480px);
+        }
+
+        main {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 40px clamp(20px, 5vw, 48px);
+            background: var(--surface);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(46, 111, 115, 0.15);
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        header img {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+        }
+
+        h1 {
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            line-height: 1.2;
+            color: var(--primary-dark);
+        }
+
+        .updated {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        nav.toc {
+            margin: 28px 0 8px;
+            padding: 16px 20px;
+            background: var(--primary-light);
+            border-radius: 14px;
+        }
+
+        nav.toc ol {
+            padding-left: 20px;
+            columns: 2 220px;
+            font-size: 0.92rem;
+        }
+
+        h2 {
+            margin: 36px 0 12px;
+            font-size: 1.2rem;
+            color: var(--primary-dark);
+            scroll-margin-top: 16px;
+        }
+
+        h3 {
+            margin: 20px 0 6px;
+            font-size: 1rem;
+        }
+
+        p, ul {
+            margin-bottom: 12px;
+        }
+
+        ul {
+            padding-left: 22px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        a {
+            color: var(--primary);
+        }
+
+        .callout {
+            margin: 20px 0;
+            padding: 16px 20px;
+            border-left: 4px solid var(--primary);
+            background: var(--primary-light);
+            border-radius: 0 12px 12px 0;
+        }
+
+        table {
+            width: 100%;
+            margin: 12px 0 16px;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            text-align: left;
+            vertical-align: top;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        footer {
+            max-width: 760px;
+            margin: 24px auto 0;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        footer a {
+            color: inherit;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <header>
+            <img src="/icons/Icon-192.png" alt="Ícone do PsicoDoc">
+            <div>
+                <h1>Termos de Uso</h1>
+                <p class="updated">Última atualização: 30 de novembro de 2026</p>
+            </div>
+        </header>
+
+        <div class="callout">
+            O PsicoDoc é um protótipo de apoio à escrita de laudos. Ele não
+            substitui o julgamento profissional, e a responsabilidade pelo
+            conteúdo de cada laudo é sempre do psicólogo.
+        </div>
+
+        <nav class="toc" aria-label="Sumário">
+            <ol>
+                <li><a href="#aceite">Aceite</a></li>
+                <li><a href="#servico">O serviço</a></li>
+                <li><a href="#quem-pode">Quem pode usar</a></li>
+                <li><a href="#conta">Sua conta</a></li>
+                <li><a href="#responsabilidades">Suas responsabilidades</a></li>
+                <li><a href="#ia">Limites da IA e da anonimização</a></li>
+                <li><a href="#compartilhamento">Links compartilhados</a></li>
+                <li><a href="#proibido">Usos proibidos</a></li>
+                <li><a href="#propriedade">Propriedade intelectual</a></li>
+                <li><a href="#garantias">Garantias</a></li>
+                <li><a href="#responsabilidade">Responsabilidade</a></li>
+                <li><a href="#encerramento">Encerramento</a></li>
+                <li><a href="#alteracoes">Alterações</a></li>
+                <li><a href="#lei">Lei e foro</a></li>
+                <li><a href="#contato">Contato</a></li>
+            </ol>
+        </nav>
+
+        <h2 id="aceite">1. Aceite</h2>
+        <p>
+            Ao criar uma conta, entrar com o Google ou usar o PsicoDoc, você
+            concorda com estes Termos e com a
+            <a href="/privacidade">Política de Privacidade</a>. Se não
+            concordar, não use o aplicativo.
+        </p>
+
+        <h2 id="servico">2. O serviço</h2>
+        <p>O PsicoDoc oferece ferramentas para:</p>
+        <ul>
+            <li>anonimizar automaticamente o texto de laudos psicológicos;</li>
+            <li>extrair dados estruturados, como testes aplicados e
+                resultados;</li>
+            <li>gerar resumos, temas e pontos principais, com ou sem IA;</li>
+            <li>escrever novos laudos a partir de modelos;</li>
+            <li>organizar pacientes e agenda;</li>
+            <li>publicar laudos na nuvem e compartilhar resultados com
+                pacientes por link.</li>
+        </ul>
+        <p>
+            É um protótipo em desenvolvimento acadêmico, oferecido
+            gratuitamente. Funções podem mudar, ser suspensas ou removidas.
+        </p>
+
+        <h2 id="quem-pode">3. Quem pode usar</h2>
+        <p>
+            O aplicativo é destinado a maiores de 18 anos. O uso com laudos e
+            dados reais de pacientes é restrito a psicólogos com registro
+            ativo no Conselho Regional de Psicologia, ou a estudantes sob
+            supervisão de um profissional habilitado.
+        </p>
+
+        <h2 id="conta">4. Sua conta</h2>
+        <ul>
+            <li>Você pode entrar com e-mail e senha ou com sua conta Google.
+                Mantenha suas credenciais em sigilo; você responde pelo que
+                for feito na sua conta.</li>
+            <li>Avise-nos logo se suspeitar de acesso indevido.</li>
+            <li>O acesso a cada área do aplicativo depende das permissões da
+                conta, que podemos ajustar para proteger o serviço.</li>
+        </ul>
+
+        <h2 id="responsabilidades">5. Suas responsabilidades</h2>
+        <p>Ao usar o PsicoDoc com dados de pacientes, você se compromete a:</p>
+        <ul>
+            <li>ter base legal para tratar esses dados, incluindo dados de
+                saúde, conforme a LGPD, e obter o consentimento do paciente
+                quando necessário;</li>
+            <li>cumprir o Código de Ética Profissional do Psicólogo e as
+                resoluções do Conselho Federal de Psicologia, inclusive sobre
+                sigilo, guarda de documentos e elaboração de documentos
+                escritos;</li>
+            <li>revisar todo conteúdo gerado antes de usá-lo, assiná-lo ou
+                entregá-lo a alguém;</li>
+            <li>manter o seu dispositivo protegido, já que o texto original
+                dos laudos fica guardado nele.</li>
+        </ul>
+
+        <h2 id="ia">6. Limites da IA e da anonimização</h2>
+        <ul>
+            <li>Resumos, temas e sugestões gerados por IA ou por análise
+                automática podem conter erros, omissões ou interpretações
+                inadequadas. Eles não são diagnóstico nem parecer técnico.</li>
+            <li>A anonimização é automática e pode não remover todos os
+                dados identificáveis. Revise o texto anonimizado antes de
+                publicar, compartilhar ou usar a IA na nuvem.</li>
+            <li>Decisões clínicas e o conteúdo final de qualquer documento
+                são de responsabilidade exclusiva do profissional.</li>
+        </ul>
+
+        <h2 id="compartilhamento">7. Links compartilhados</h2>
+        <p>
+            Qualquer pessoa com um link de compartilhamento consegue ver o
+            conteúdo dele até que expire (no máximo 90 dias) ou seja
+            revogado. Envie links apenas ao paciente a que se referem e
+            revogue-os quando não forem mais necessários.
+        </p>
+
+        <h2 id="proibido">8. Usos proibidos</h2>
+        <p>Não é permitido:</p>
+        <ul>
+            <li>usar o serviço para fins ilegais ou contrários à ética
+                profissional;</li>
+            <li>inserir dados de terceiros sem autorização ou base legal;</li>
+            <li>tentar acessar contas, dados ou áreas sem permissão, ou
+                contornar as regras de acesso;</li>
+            <li>sobrecarregar, atacar ou interferir no funcionamento do
+                serviço;</li>
+            <li>usar o PsicoDoc para emitir documentos sem a revisão de um
+                psicólogo habilitado.</li>
+        </ul>
+
+        <h2 id="propriedade">9. Propriedade intelectual</h2>
+        <p>
+            Você continua dono dos laudos, modelos e demais conteúdos que
+            inserir, e nos autoriza a armazená-los e processá-los apenas para
+            prestar o serviço. O código, o nome e a identidade visual do
+            PsicoDoc pertencem aos seus autores.
+        </p>
+
+        <h2 id="garantias">10. Garantias</h2>
+        <p>
+            O PsicoDoc é fornecido "no estado em que se encontra", sem
+            garantia de que funcionará sem interrupções ou erros, ou de que
+            os resultados serão exatos. Mantenha cópias próprias dos
+            documentos importantes.
+        </p>
+
+        <h2 id="responsabilidade">11. Responsabilidade</h2>
+        <p>
+            Na extensão permitida pela lei, não respondemos por danos
+            decorrentes do uso de conteúdo gerado sem revisão profissional,
+            de dados inseridos sem base legal, de falhas de anonimização não
+            revisadas, de links compartilhados com pessoas indevidas, ou de
+            indisponibilidade do serviço. Nada nestes Termos limita direitos
+            que a lei garante e que não possam ser afastados por contrato.
+        </p>
+
+        <h2 id="encerramento">12. Encerramento</h2>
+        <p>
+            Você pode parar de usar o aplicativo e pedir a exclusão da conta a
+            qualquer momento pelo <a href="#contato">contato</a>. Podemos
+            suspender ou encerrar contas que violem estes Termos. Com a
+            exclusão da conta, os dados na nuvem são apagados, como descrito
+            na <a href="/privacidade#retencao">Política de Privacidade</a>.
+        </p>
+
+        <h2 id="alteracoes">13. Alterações</h2>
+        <p>
+            Podemos atualizar estes Termos. A data no topo mostra a versão em
+            vigor e, em mudanças relevantes, avisaremos pelo aplicativo.
+            Continuar usando o PsicoDoc depois disso significa aceitar a nova
+            versão.
+        </p>
+
+        <h2 id="lei">14. Lei e foro</h2>
+        <p>
+            Estes Termos seguem as leis da República Federativa do Brasil.
+            Fica eleito o foro do domicílio do usuário para resolver
+            eventuais conflitos.
+        </p>
+
+        <h2 id="contato">15. Contato</h2>
+        <p>
+            Dúvidas sobre estes Termos:
+            <a href="mailto:privacidade@psicodoc.app">privacidade@psicodoc.app</a>.
+        </p>
+    </main>
+
+    <footer>
+        <a href="/privacidade">Política de Privacidade</a> ·
+        <a href="/app-download">Baixar o app</a>
+    </footer>
+</body>
+</html>

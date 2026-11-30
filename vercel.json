@@ -11,6 +11,14 @@
             "dest": "/content/app-download.html"
         },
         {
+            "src": "/(termos|terms)/?",
+            "dest": "/content/terms.html"
+        },
+        {
+            "src": "/(privacidade|privacy)/?",
+            "dest": "/content/privacy.html"
+        },
+        {
             "src": "/laudo/[^/]+/?",
             "dest": "/content/shared-report.html"
         }
