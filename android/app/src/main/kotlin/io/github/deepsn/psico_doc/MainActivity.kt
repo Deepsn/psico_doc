@@ -1,4 +1,4 @@
-package com.example.psico_doc
+package io.github.deepsn.psico_doc
 
 import io.flutter.embedding.android.FlutterActivity
 
