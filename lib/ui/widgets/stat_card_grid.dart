@@ -5,7 +5,7 @@ class StatCardGrid extends StatelessWidget {
 
   final List<Widget> cards;
 
-  static const _spacing = 16.0;
+  static const _spacing = 12.0;
 
   @override
   Widget build(BuildContext context) {
@@ -13,17 +13,26 @@ class StatCardGrid extends StatelessWidget {
       builder: (context, constraints) {
         final columns = switch (constraints.maxWidth) {
           > 860 => 4,
-          > 420 => 2,
+          > 280 => 2,
           _ => 1,
         };
         final cardWidth =
             (constraints.maxWidth - _spacing * (columns - 1)) / columns;
 
-        return Wrap(
+        return Column(
           spacing: _spacing,
-          runSpacing: _spacing,
           children: [
-            for (final card in cards) SizedBox(width: cardWidth, child: card),
+            for (var start = 0; start < cards.length; start += columns)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: _spacing,
+                  children: [
+                    for (final card in cards.skip(start).take(columns))
+                      SizedBox(width: cardWidth, child: card),
+                  ],
+                ),
+              ),
           ],
         );
       },

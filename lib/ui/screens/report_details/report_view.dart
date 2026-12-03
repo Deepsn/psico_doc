@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../controllers/report_shares_controller.dart';
 import '../../../controllers/reports_controller.dart';
 import '../../../models/analyzed_report.dart';
+import '../../breakpoints.dart';
 import '../../formatters.dart';
 import 'anonymized_text_tab.dart';
 import 'export_report_screen.dart';
@@ -120,38 +121,55 @@ class ReportView extends StatelessWidget {
 
   final VoidCallback? onDelete;
 
+  static const _tabs = [
+    (Icons.summarize_outlined, 'Resumo'),
+    (Icons.table_chart_outlined, 'Dados estruturados'),
+    (Icons.description_outlined, 'Texto anonimizado'),
+    (Icons.shield_outlined, 'Privacidade'),
+  ];
+
   @override
   Widget build(BuildContext context) {
+    final showTabIcons = !Breakpoints.isCompact(context);
+
     return DefaultTabController(
       length: 4,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _ReportHeader(
-            report: report,
-            showTitle: showTitle,
-            onDelete: onDelete,
-          ),
-          const TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            tabs: [
-              Tab(icon: Icon(Icons.summarize_outlined), text: 'Resumo'),
-              Tab(
-                icon: Icon(Icons.table_chart_outlined),
-                text: 'Dados estruturados',
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: Theme.of(context).dividerColor),
               ),
-              Tab(
-                icon: Icon(Icons.description_outlined),
-                text: 'Texto anonimizado',
-              ),
-              Tab(icon: Icon(Icons.shield_outlined), text: 'Privacidade'),
-            ],
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TabBar(
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
+                    dividerHeight: 0,
+                    tabs: [
+                      for (final (icon, label) in _tabs)
+                        Tab(
+                          icon: showTabIcons ? Icon(icon) : null,
+                          text: label,
+                        ),
+                    ],
+                  ),
+                ),
+                _ReportActions(report: report, onDelete: onDelete),
+              ],
+            ),
           ),
           Expanded(
             child: TabBarView(
               children: [
-                SummaryTab(report: report),
+                SummaryTab(
+                  report: report,
+                  header: _ReportTitle(report: report, showTitle: showTitle),
+                ),
                 StructuredDataTab(report: report),
                 AnonymizedTextTab(report: report),
                 PrivacyTab(report: report),
@@ -164,15 +182,152 @@ class ReportView extends StatelessWidget {
   }
 }
 
-class _ReportHeader extends StatelessWidget {
-  const _ReportHeader({
-    required this.report,
-    required this.showTitle,
-    required this.onDelete,
-  });
+class _ReportTitle extends StatelessWidget {
+  const _ReportTitle({required this.report, required this.showTitle});
 
   final AnalyzedReport report;
   final bool showTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final reports = context.watch<ReportsController>();
+    final shares = context.watch<ReportSharesController>();
+    final now = DateTime.now();
+    final activeShareCount = shares
+        .sharesFor(report)
+        .where((share) => !share.isExpired(now))
+        .length;
+    final hiddenDataCount = report.anonymization.entities.length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (showTitle)
+              Text(report.title, style: theme.textTheme.titleLarge),
+            Text(
+              [
+                ?report.patient,
+                'Analisado em ${formatDateTime(report.createdAt)}',
+              ].join(' · '),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (reports.canPublish)
+              if (reports.isPublishing(report))
+                const _StatusBadge(
+                  icon: Icons.cloud_sync_outlined,
+                  label: 'Publicando…',
+                )
+              else if (reports.isPublished(report))
+                _StatusBadge(
+                  icon: Icons.cloud_done_outlined,
+                  label: 'Na nuvem',
+                  background: colors.primaryContainer,
+                  foreground: colors.onPrimaryContainer,
+                )
+              else
+                const _StatusBadge(
+                  icon: Icons.cloud_off_outlined,
+                  label: 'Apenas neste dispositivo',
+                ),
+            if (activeShareCount > 0)
+              _StatusBadge(
+                icon: Icons.link,
+                label: formatCount(
+                  activeShareCount,
+                  'link ativo',
+                  'links ativos',
+                ),
+                background: colors.tertiaryContainer,
+                foreground: colors.onTertiaryContainer,
+              ),
+            _StatusBadge(
+              icon: Icons.shield_outlined,
+              label: hiddenDataCount == 0
+                  ? 'Nenhum dado pessoal encontrado'
+                  : formatCount(
+                      hiddenDataCount,
+                      'dado pessoal ocultado',
+                      'dados pessoais ocultados',
+                    ),
+            ),
+            if (report.semanticAnalysis.notice != null)
+              _StatusBadge(
+                icon: Icons.warning_amber_rounded,
+                label: 'Análise com ressalvas',
+                background: colors.errorContainer,
+                foreground: colors.onErrorContainer,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({
+    required this.icon,
+    required this.label,
+    this.background,
+    this.foreground,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color? background;
+  final Color? foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final foreground = this.foreground ?? theme.colorScheme.onSurfaceVariant;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: background ?? theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          Icon(icon, size: 16, color: foreground),
+          Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(color: foreground),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+typedef _ReportAction = ({
+  IconData icon,
+  String label,
+  VoidCallback? onPressed,
+  bool busy,
+});
+
+class _ReportActions extends StatelessWidget {
+  const _ReportActions({required this.report, required this.onDelete});
+
+  final AnalyzedReport report;
   final VoidCallback? onDelete;
 
   Future<void> _copyFeedback(BuildContext context) async {
@@ -185,182 +340,111 @@ class _ReportHeader extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final data = report.structuredData;
-    final sessionCount = data.sessionCount;
-    final testCount = data.tests.length;
-    final symptomCount = report.semanticAnalysis.symptoms.length;
-    final period = formatPeriod(data.dates.map((date) => date.date));
+  List<_ReportAction> _actions(BuildContext context) {
     final reports = context.watch<ReportsController>();
     final canShare = context.watch<ReportSharesController>().canShare;
+    final published = reports.isPublished(report);
+    final publishing = reports.isPublishing(report);
 
-    final actions = Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        FilledButton.tonalIcon(
-          onPressed: () => _copyFeedback(context),
-          icon: const Icon(Icons.copy_all_outlined),
-          label: const Text('Copiar resultado'),
-        ),
-        FilledButton.tonalIcon(
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => ExportReportScreen(report: report),
-            ),
-          ),
-          icon: const Icon(Icons.file_download_outlined),
-          label: const Text('Exportar'),
-        ),
-        if (canShare)
-          FilledButton.tonalIcon(
-            onPressed: () => showShareReportSheet(context, report),
-            icon: const Icon(Icons.share_outlined),
-            label: const Text('Compartilhar'),
-          ),
-        if (reports.canPublish) _PublishButton(report: report),
-        if (onDelete case final onDelete?)
-          OutlinedButton.icon(
-            onPressed: onDelete,
-            icon: const Icon(Icons.delete_outline),
-            label: const Text('Excluir'),
-          ),
-      ],
-    );
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 12,
-        children: [
-          Wrap(
-            spacing: 16,
-            runSpacing: 12,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (showTitle)
-                    Text(report.title, style: theme.textTheme.headlineSmall),
-                  Text(
-                    [
-                      ?report.patient,
-                      'Analisado em ${formatDateTime(report.createdAt)}',
-                    ].join(' · '),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              actions,
-            ],
-          ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (data.age case final age?)
-                _MetaPill(icon: Icons.person_outline, label: 'Idade: $age'),
-              if (sessionCount != null)
-                _MetaPill(
-                  icon: Icons.groups_outlined,
-                  label: formatCount(sessionCount, 'sessão', 'sessões'),
-                ),
-              if (testCount > 0)
-                _MetaPill(
-                  icon: Icons.assignment_outlined,
-                  label: formatCount(
-                    testCount,
-                    'teste aplicado',
-                    'testes aplicados',
-                  ),
-                ),
-              if (symptomCount > 0)
-                _MetaPill(
-                  icon: Icons.monitor_heart_outlined,
-                  label: formatCount(
-                    symptomCount,
-                    'sintoma identificado',
-                    'sintomas identificados',
-                  ),
-                ),
-              if (period != null)
-                _MetaPill(
-                  icon: Icons.date_range_outlined,
-                  label: 'Período: $period',
-                ),
-            ],
-          ),
-        ],
+    return [
+      (
+        icon: Icons.copy_all_outlined,
+        label: 'Copiar resultado',
+        onPressed: () => _copyFeedback(context),
+        busy: false,
       ),
-    );
+      (
+        icon: Icons.file_download_outlined,
+        label: 'Exportar',
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => ExportReportScreen(report: report)),
+        ),
+        busy: false,
+      ),
+      if (canShare)
+        (
+          icon: Icons.share_outlined,
+          label: 'Compartilhar',
+          onPressed: () => showShareReportSheet(context, report),
+          busy: false,
+        ),
+      if (reports.canPublish)
+        (
+          icon: published
+              ? Icons.cloud_done_outlined
+              : Icons.cloud_upload_outlined,
+          label: publishing
+              ? 'Publicando…'
+              : published
+              ? 'Atualizar na nuvem'
+              : 'Publicar na nuvem',
+          onPressed: publishing
+              ? null
+              : () => confirmPublishReport(context, report),
+          busy: publishing,
+        ),
+      if (onDelete case final onDelete?)
+        (
+          icon: Icons.delete_outline,
+          label: 'Excluir',
+          onPressed: onDelete,
+          busy: false,
+        ),
+    ];
   }
-}
-
-class _PublishButton extends StatelessWidget {
-  const _PublishButton({required this.report});
-
-  final AnalyzedReport report;
 
   @override
   Widget build(BuildContext context) {
-    final reports = context.watch<ReportsController>();
+    final actions = _actions(context);
 
-    if (reports.isPublishing(report)) {
-      return OutlinedButton.icon(
-        onPressed: null,
-        icon: const SizedBox.square(
-          dimension: 18,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-        label: const Text('Publicando…'),
+    if (Breakpoints.isCompact(context)) {
+      return PopupMenuButton<_ReportAction>(
+        tooltip: 'Ações do laudo',
+        icon: const Icon(Icons.more_vert),
+        onSelected: (action) => action.onPressed?.call(),
+        itemBuilder: (context) => [
+          for (final action in actions)
+            PopupMenuItem(
+              value: action,
+              enabled: action.onPressed != null,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: _ActionIcon(action),
+                title: Text(action.label),
+              ),
+            ),
+        ],
       );
     }
 
-    final published = reports.isPublished(report);
-    return OutlinedButton.icon(
-      onPressed: () => confirmPublishReport(context, report),
-      icon: Icon(
-        published ? Icons.cloud_done_outlined : Icons.cloud_upload_outlined,
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final action in actions)
+            IconButton(
+              tooltip: action.label,
+              onPressed: action.onPressed,
+              icon: _ActionIcon(action),
+            ),
+        ],
       ),
-      label: Text(published ? 'Atualizar na nuvem' : 'Publicar na nuvem'),
     );
   }
 }
 
-class _MetaPill extends StatelessWidget {
-  const _MetaPill({required this.icon, required this.label});
+class _ActionIcon extends StatelessWidget {
+  const _ActionIcon(this.action);
 
-  final IconData icon;
-  final String label;
+  final _ReportAction action;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 6,
-        children: [
-          Icon(icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
-          Text(label, style: theme.textTheme.labelMedium),
-        ],
-      ),
+    if (!action.busy) return Icon(action.icon);
+    return const SizedBox.square(
+      dimension: 18,
+      child: CircularProgressIndicator(strokeWidth: 2),
     );
   }
 }

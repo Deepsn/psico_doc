@@ -7,6 +7,7 @@ import '../../../models/patient_filter.dart';
 import '../../../models/dashboard_summary.dart';
 import '../../breakpoints.dart';
 import '../../formatters.dart';
+import '../../widgets/adaptive_wrap.dart';
 import '../../widgets/frequency_bars.dart';
 import '../../widgets/language_model_status_chip.dart';
 import '../../widgets/responsive_columns.dart';
@@ -180,22 +181,23 @@ class _Welcome extends StatelessWidget {
             ),
           ],
         ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            OutlinedButton.icon(
-              onPressed: onShowAll,
-              icon: const Icon(Icons.folder_open_outlined),
-              label: const Text('Ver laudos'),
-            ),
-            FilledButton.icon(
-              onPressed: onNewReport,
-              icon: const Icon(Icons.auto_awesome),
-              label: const Text('Analisar novo laudo'),
-            ),
-          ],
-        ),
+        if (!Breakpoints.isCompact(context))
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: onShowAll,
+                icon: const Icon(Icons.folder_open_outlined),
+                label: const Text('Ver laudos'),
+              ),
+              FilledButton.icon(
+                onPressed: onNewReport,
+                icon: const Icon(Icons.auto_awesome),
+                label: const Text('Analisar novo laudo'),
+              ),
+            ],
+          ),
       ],
     );
   }
@@ -292,9 +294,7 @@ class _PatientSelectorState extends State<_PatientSelector> {
               ),
             ),
           if (patients.isNotEmpty)
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            AdaptiveWrap(
               children: [
                 _chip(
                   const PatientFilter.all(),
@@ -376,9 +376,7 @@ class _LatestResult extends StatelessWidget {
               ),
             ),
             if (analysis.symptoms.isNotEmpty)
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+              AdaptiveWrap(
                 children: [
                   for (final symptom in analysis.symptoms.take(_maxSymptoms))
                     Chip(
@@ -431,10 +429,11 @@ class _EmptyDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isCompact = Breakpoints.isCompact(context);
 
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
+        padding: EdgeInsets.all(isCompact ? 16 : 32),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 840),
           child: Column(
@@ -472,7 +471,7 @@ class _EmptyDashboard extends StatelessWidget {
                   for (final (index, (icon, title, description))
                       in _steps.indexed)
                     SizedBox(
-                      width: 260,
+                      width: isCompact ? double.infinity : 260,
                       child: Card(
                         child: Padding(
                           padding: const EdgeInsets.all(16),

@@ -7,6 +7,7 @@ import '../../../models/analyzed_report.dart';
 import '../../../models/appointment.dart';
 import '../../../models/patient_summary.dart';
 import '../../formatters.dart';
+import '../../widgets/adaptive_wrap.dart';
 import '../../widgets/appointment_tile.dart';
 import '../../widgets/patient_avatar.dart';
 import '../../widgets/responsive_columns.dart';
@@ -239,9 +240,7 @@ class _PatientHeader extends StatelessWidget {
             ),
           ],
         ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        AdaptiveWrap(
           children: [
             FilledButton.icon(
               onPressed: onSchedule,

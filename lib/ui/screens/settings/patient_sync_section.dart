@@ -4,44 +4,11 @@ import 'package:provider/provider.dart';
 import '../../../controllers/patients_controller.dart';
 import '../../../controllers/settings_controller.dart';
 import '../../formatters.dart';
+import '../../widgets/patient_sync_button.dart';
 import '../../widgets/section_card.dart';
 
 class PatientSyncSection extends StatelessWidget {
   const PatientSyncSection({super.key});
-
-  Future<bool> _confirmEnable(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Sincronizar pacientes e agenda?'),
-        content: const Text(
-          'Os nomes ou códigos dos pacientes, as observações e as sessões da '
-          'agenda serão enviados para a sua conta na nuvem e ficarão '
-          'disponíveis nos dispositivos em que você entrar. Os laudos não '
-          'fazem parte desta sincronização.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Sincronizar'),
-          ),
-        ],
-      ),
-    );
-    return confirmed ?? false;
-  }
-
-  Future<void> _setEnabled(BuildContext context, bool enabled) async {
-    final settingsController = context.read<SettingsController>();
-    if (enabled && !await _confirmEnable(context)) return;
-    await settingsController.update(
-      settingsController.settings.copyWith(syncPatients: enabled),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +31,7 @@ class PatientSyncSection extends StatelessWidget {
               'já enviados continuam na sua conta.',
             ),
             value: enabled,
-            onChanged: (value) => _setEnabled(context, value),
+            onChanged: (value) => setPatientSyncEnabled(context, value),
           ),
           if (enabled) ...[const Divider(height: 24), const _SyncStatus()],
         ],

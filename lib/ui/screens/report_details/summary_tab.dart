@@ -10,9 +10,10 @@ import '../../widgets/term_chips.dart';
 import 'copy_button.dart';
 
 class SummaryTab extends StatelessWidget {
-  const SummaryTab({super.key, required this.report});
+  const SummaryTab({super.key, required this.report, this.header});
 
   final AnalyzedReport report;
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +24,7 @@ class SummaryTab extends StatelessWidget {
     return ResponsiveListView(
       maxContentWidth: 1200,
       children: [
+        ?header,
         const AiDisclaimerBanner(),
         if (analysis.notice case final notice?) _NoticeCard(message: notice),
         ResponsiveColumns(
