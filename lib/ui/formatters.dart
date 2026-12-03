@@ -6,6 +6,8 @@ String formatDate(DateTime date) =>
 String formatDateTime(DateTime date) =>
     '${formatDate(date)} às ${formatTime(date)}';
 
+String formatAge(int years) => years == 1 ? '1 ano' : '$years anos';
+
 String formatTime(DateTime date) =>
     '${_twoDigits(date.hour)}:${_twoDigits(date.minute)}';
 

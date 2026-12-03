@@ -9,11 +9,7 @@ import '../services/patient_storage.dart';
 import 'settings_controller.dart';
 
 class PatientsController extends ChangeNotifier {
-  PatientsController(
-    this._storage, {
-    required this._settings,
-    this._cloud,
-  }) {
+  PatientsController(this._storage, {required this._settings, this._cloud}) {
     _wasSyncEnabled = syncEnabled;
     _settings.addListener(_onSettingsChanged);
   }
@@ -171,32 +167,47 @@ class PatientsController extends ChangeNotifier {
     }
   }
 
-  Future<Patient> addPatient(String name, {String notes = ''}) async {
+  Future<Patient> addPatient(
+    String name, {
+    String notes = '',
+    DateTime? birthDate,
+    PatientGender? gender,
+  }) async {
     final now = DateTime.now();
     final patient = Patient(
       name: normalizePatientName(name)!,
       createdAt: now,
       updatedAt: now,
       notes: notes.trim(),
+      birthDate: birthDate,
+      gender: gender,
     );
     _putPatient(patient);
     await _commit(patients: [patient]);
     return patient;
   }
 
-  Future<void> saveNotes(String name, String notes) async {
+  Future<void> saveDetails(
+    String name, {
+    required String notes,
+    required DateTime? birthDate,
+    required PatientGender? gender,
+  }) async {
     final now = DateTime.now();
-    final patient =
-        _activePatient(name)?.copyWith(updatedAt: now, notes: notes.trim()) ??
-        Patient(
-          name: name,
-          createdAt: now,
-          updatedAt: now,
-          notes: notes.trim(),
-        );
+    final existing =
+        _activePatient(name) ??
+        Patient(name: name, createdAt: now, updatedAt: now);
+    final patient = existing.withDetails(
+      updatedAt: now,
+      notes: notes.trim(),
+      birthDate: birthDate,
+      gender: gender,
+    );
     _putPatient(patient);
     await _commit(patients: [patient]);
   }
+
+  Patient? patientNamed(String name) => _activePatient(name);
 
   Future<void> removePatient(String name) async {
     final now = DateTime.now();

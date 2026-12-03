@@ -58,6 +58,24 @@ void main() {
     expect(otherAccount.appointments, isEmpty);
   });
 
+  test('keeps birth date and gender, and computes the age', () async {
+    final controller = localController();
+    await controller.load('user');
+    await controller.addPatient(
+      'P. 012',
+      birthDate: DateTime(2015, 3, 9),
+      gender: PatientGender.nonBinary,
+    );
+
+    final reloaded = localController();
+    await reloaded.load('user');
+    final patient = reloaded.patients.single;
+    expect(patient.birthDate, DateTime(2015, 3, 9));
+    expect(patient.gender, PatientGender.nonBinary);
+    expect(patient.ageOn(DateTime(2026, 3, 8)), 10);
+    expect(patient.ageOn(DateTime(2026, 3, 9)), 11);
+  });
+
   test('loads data saved before sync timestamps existed', () async {
     SharedPreferences.setMockInitialValues({
       'patients.user':
@@ -208,10 +226,17 @@ void main() {
       expect(laptop.patients.single.notes, 'Quinzenal');
       expect(laptop.appointments.single.id, '1');
 
-      await laptop.saveNotes('P. 012', 'Semanal');
+      await laptop.saveDetails(
+        'P. 012',
+        notes: 'Semanal',
+        birthDate: DateTime(2015, 3, 9),
+        gender: PatientGender.female,
+      );
       await laptop.pendingPush;
       await phone.sync();
       expect(phone.patients.single.notes, 'Semanal');
+      expect(phone.patients.single.birthDate, DateTime(2015, 3, 9));
+      expect(phone.patients.single.gender, PatientGender.female);
 
       await phone.removePatient('P. 012');
       await phone.pendingPush;

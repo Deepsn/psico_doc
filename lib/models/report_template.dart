@@ -5,6 +5,24 @@ enum ReportFieldType {
   singleChoice,
   multiChoice,
   date,
+  patient;
+
+  bool get canUsePatientData => this != multiChoice && this != patient;
+}
+
+enum PatientAttribute {
+  name('Identificação'),
+  birthDate('Data de nascimento'),
+  age('Idade'),
+  gender('Gênero'),
+  notes('Observações');
+
+  const PatientAttribute(this.label);
+
+  final String label;
+
+  static PatientAttribute? fromName(Object? name) =>
+      values.where((attribute) => attribute.name == name).firstOrNull;
 }
 
 class ReportTemplateField {
@@ -15,6 +33,7 @@ class ReportTemplateField {
     this.options = const [],
     this.required = false,
     this.defaultValue = '',
+    this.patientAttribute,
   });
 
   factory ReportTemplateField.fromJson(Map<String, dynamic> json) {
@@ -31,6 +50,7 @@ class ReportTemplateField {
       ],
       required: json['required'] as bool? ?? false,
       defaultValue: json['defaultValue'] as String? ?? '',
+      patientAttribute: PatientAttribute.fromName(json['patientAttribute']),
     );
   }
 
@@ -43,6 +63,8 @@ class ReportTemplateField {
   /// Multi-choice fields list their default options separated by commas, and
   /// [ReportTemplate.todayToken] is replaced by the current date.
   final String defaultValue;
+
+  final PatientAttribute? patientAttribute;
 
   String defaultText({required String today}) =>
       defaultValue.replaceAll(ReportTemplate.todayToken, today).trim();
@@ -67,6 +89,7 @@ class ReportTemplateField {
       options: options ?? this.options,
       required: required ?? this.required,
       defaultValue: defaultValue ?? this.defaultValue,
+      patientAttribute: patientAttribute,
     );
   }
 
@@ -77,6 +100,7 @@ class ReportTemplateField {
     'options': options,
     'required': required,
     'defaultValue': defaultValue,
+    if (patientAttribute != null) 'patientAttribute': patientAttribute!.name,
   };
 }
 
@@ -114,6 +138,10 @@ class ReportTemplate {
   String fill({required String today}) => content.replaceAll(todayToken, today);
 
   bool get isForm => fields.isNotEmpty;
+
+  ReportTemplateField? get patientField => fields
+      .where((field) => field.type == ReportFieldType.patient)
+      .firstOrNull;
 
   ReportTemplate copyWith({
     String? name,

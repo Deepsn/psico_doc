@@ -9,7 +9,7 @@ class PatientCloudStorage {
   static const _patientsTable = 'patients';
   static const _appointmentsTable = 'appointments';
   static const _patientColumns =
-      'name, notes, created_at, updated_at, deleted_at';
+      'name, notes, birth_date, gender, created_at, updated_at, deleted_at';
   static const _appointmentColumns =
       'id, patient, start, duration_minutes, status, notes, updated_at, '
       'deleted_at';

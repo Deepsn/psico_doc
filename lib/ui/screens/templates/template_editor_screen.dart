@@ -24,7 +24,8 @@ class _FieldDraft {
       options = TextEditingController(text: field?.options.join(', ')),
       defaultValue = TextEditingController(text: field?.defaultValue),
       type = field?.type ?? ReportFieldType.text,
-      required = field?.required ?? false;
+      required = field?.required ?? false,
+      patientAttribute = field?.patientAttribute;
 
   final String id;
   final TextEditingController label;
@@ -32,20 +33,27 @@ class _FieldDraft {
   final TextEditingController defaultValue;
   ReportFieldType type;
   bool required;
+  PatientAttribute? patientAttribute;
 
   List<String> get optionList => [
     for (final option in options.text.split(','))
       if (option.trim().isNotEmpty) option.trim(),
   ];
 
-  ReportTemplateField toField() => ReportTemplateField(
-    id: id,
-    label: label.text.trim(),
-    type: type,
-    options: optionList,
-    required: required,
-    defaultValue: defaultValue.text.trim(),
-  );
+  ReportTemplateField toField({required bool hasPatientField}) =>
+      ReportTemplateField(
+        id: id,
+        label: label.text.trim(),
+        type: type,
+        options: optionList,
+        required: required,
+        defaultValue: type == ReportFieldType.patient
+            ? ''
+            : defaultValue.text.trim(),
+        patientAttribute: hasPatientField && type.canUsePatientData
+            ? patientAttribute
+            : null,
+      );
 
   void dispose() {
     label.dispose();
@@ -68,6 +76,9 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
 
   bool get _isNew => widget.isNew;
 
+  bool get _hasPatientField =>
+      _fields.any((field) => field.type == ReportFieldType.patient);
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -87,7 +98,10 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       name: _nameController.text.trim(),
       description: _descriptionController.text.trim(),
       content: widget.template?.content ?? '',
-      fields: [for (final field in _fields) field.toField()],
+      fields: [
+        for (final field in _fields)
+          field.toField(hasPatientField: _hasPatientField),
+      ],
     );
     await context.read<TemplatesController>().save(template);
     if (mounted) Navigator.of(context).pop();
@@ -101,6 +115,10 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     setState(() {});
   }
 
+  void _moveField(int index, int offset) {
+    setState(() => _fields.insert(index + offset, _fields.removeAt(index)));
+  }
+
   String? _required(String? value) =>
       value == null || value.trim().isEmpty ? 'Campo obrigatório' : null;
 
@@ -111,6 +129,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     ReportFieldType.singleChoice => 'Seleção única',
     ReportFieldType.multiChoice => 'Seleção múltipla',
     ReportFieldType.date => 'Data',
+    ReportFieldType.patient => 'Paciente',
   };
 
   @override
@@ -139,8 +158,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                 labelText: 'Descrição (opcional)',
               ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 16,
+              runSpacing: 12,
               children: [
                 Text(
                   'Campos do formulário',
@@ -162,8 +184,13 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                 key: ValueKey(_fields[index].id),
                 draft: _fields[index],
                 typeLabel: _typeLabel,
+                canUsePatientData: _hasPatientField,
                 onChanged: () => setState(() {}),
                 onRemove: () => _removeField(index),
+                onMoveUp: index > 0 ? () => _moveField(index, -1) : null,
+                onMoveDown: index < _fields.length - 1
+                    ? () => _moveField(index, 1)
+                    : null,
               ),
             if (widget.template?.fields.isEmpty ?? false)
               const Text(
@@ -182,14 +209,20 @@ class _FieldEditor extends StatelessWidget {
     super.key,
     required this.draft,
     required this.typeLabel,
+    required this.canUsePatientData,
     required this.onChanged,
     required this.onRemove,
+    required this.onMoveUp,
+    required this.onMoveDown,
   });
 
   final _FieldDraft draft;
   final String Function(ReportFieldType) typeLabel;
+  final bool canUsePatientData;
   final VoidCallback onChanged;
   final VoidCallback onRemove;
+  final VoidCallback? onMoveUp;
+  final VoidCallback? onMoveDown;
 
   bool get _hasOptions =>
       draft.type == ReportFieldType.dropdown ||
@@ -206,6 +239,7 @@ class _FieldEditor extends StatelessWidget {
     ReportFieldType.singleChoice => 'Deve ser uma das opções acima.',
     ReportFieldType.multiChoice =>
       'Opções marcadas por padrão, separadas por vírgula.',
+    ReportFieldType.patient => '',
   };
 
   String? _validateDefaultValue(String? value) {
@@ -228,8 +262,10 @@ class _FieldEditor extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
+          spacing: 16,
           children: [
             Row(
+              spacing: 8,
               children: [
                 Expanded(
                   child: TextFormField(
@@ -241,6 +277,16 @@ class _FieldEditor extends StatelessWidget {
                       labelText: 'Rótulo do campo',
                     ),
                   ),
+                ),
+                IconButton(
+                  onPressed: onMoveUp,
+                  tooltip: 'Mover para cima',
+                  icon: const Icon(Icons.arrow_upward),
+                ),
+                IconButton(
+                  onPressed: onMoveDown,
+                  tooltip: 'Mover para baixo',
+                  icon: const Icon(Icons.arrow_downward),
                 ),
                 IconButton(
                   onPressed: onRemove,
@@ -270,18 +316,51 @@ class _FieldEditor extends StatelessWidget {
                   helperText: 'Separe cada opção por vírgula.',
                 ),
               ),
-            TextFormField(
-              controller: draft.defaultValue,
-              validator: _validateDefaultValue,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              minLines: 1,
-              maxLines: draft.type == ReportFieldType.multiline ? 4 : 1,
-              decoration: InputDecoration(
-                labelText: 'Valor padrão (opcional)',
-                helperText: _defaultValueHelper,
-                helperMaxLines: 2,
+            if (draft.type == ReportFieldType.patient)
+              const ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.info_outline),
+                subtitle: Text(
+                  'Lista os pacientes cadastrados. Outros campos podem ser '
+                  'preenchidos com os dados do paciente escolhido.',
+                ),
+              )
+            else ...[
+              if (canUsePatientData && draft.type.canUsePatientData)
+                DropdownButtonFormField<PatientAttribute?>(
+                  initialValue: draft.patientAttribute,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Preencher com dado do paciente',
+                    helperText:
+                        'Atualizado ao escolher o paciente no formulário.',
+                  ),
+                  items: [
+                    const DropdownMenuItem(child: Text('Não preencher')),
+                    for (final attribute in PatientAttribute.values)
+                      DropdownMenuItem(
+                        value: attribute,
+                        child: Text(attribute.label),
+                      ),
+                  ],
+                  onChanged: (attribute) {
+                    draft.patientAttribute = attribute;
+                    onChanged();
+                  },
+                ),
+              TextFormField(
+                controller: draft.defaultValue,
+                validator: _validateDefaultValue,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                minLines: 1,
+                maxLines: draft.type == ReportFieldType.multiline ? 4 : 1,
+                decoration: InputDecoration(
+                  labelText: 'Valor padrão (opcional)',
+                  helperText: _defaultValueHelper,
+                  helperMaxLines: 2,
+                ),
               ),
-            ),
+            ],
             CheckboxListTile(
               value: draft.required,
               onChanged: (value) {

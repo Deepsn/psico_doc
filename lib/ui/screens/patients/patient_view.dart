@@ -5,6 +5,7 @@ import '../../../controllers/patients_controller.dart';
 import '../../../controllers/reports_controller.dart';
 import '../../../models/analyzed_report.dart';
 import '../../../models/appointment.dart';
+import '../../../models/patient.dart';
 import '../../../models/patient_summary.dart';
 import '../../formatters.dart';
 import '../../widgets/adaptive_wrap.dart';
@@ -189,6 +190,16 @@ class PatientView extends StatelessWidget {
   }
 }
 
+String _details(Patient record) {
+  final birthDate = record.birthDate;
+  final age = record.ageOn(DateTime.now());
+  return [
+    if (birthDate != null) 'Nascimento: ${formatDate(birthDate)}',
+    if (age != null) formatAge(age),
+    ?record.gender?.label,
+  ].join(' · ');
+}
+
 class _PatientHeader extends StatelessWidget {
   const _PatientHeader({
     required this.summary,
@@ -236,6 +247,13 @@ class _PatientHeader extends StatelessWidget {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
+                if (record != null && _details(record).isNotEmpty)
+                  Text(
+                    _details(record),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
               ],
             ),
           ],
@@ -255,7 +273,7 @@ class _PatientHeader extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: onEdit,
               icon: const Icon(Icons.edit_outlined),
-              label: const Text('Observações'),
+              label: const Text('Editar'),
             ),
             if (onDelete case final onDelete?)
               OutlinedButton.icon(

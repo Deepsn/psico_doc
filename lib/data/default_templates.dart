@@ -8,13 +8,14 @@ const defaultTemplates = [
     fields: [
       ReportTemplateField(
         id: 'patient-name',
-        label: 'Nome',
-        type: ReportFieldType.text,
+        label: 'Paciente',
+        type: ReportFieldType.patient,
       ),
       ReportTemplateField(
         id: 'birth-date',
         label: 'Data de nascimento',
         type: ReportFieldType.date,
+        patientAttribute: PatientAttribute.birthDate,
       ),
       ReportTemplateField(
         id: 'purpose',
@@ -94,8 +95,8 @@ Local, {data}.
     fields: [
       ReportTemplateField(
         id: 'patient-name',
-        label: 'Nome',
-        type: ReportFieldType.text,
+        label: 'Paciente',
+        type: ReportFieldType.patient,
       ),
       ReportTemplateField(
         id: 'assessment-date',
@@ -168,7 +169,7 @@ Data da avaliação: {data}
       ReportTemplateField(
         id: 'patient-name',
         label: 'Paciente',
-        type: ReportFieldType.text,
+        type: ReportFieldType.patient,
       ),
       ReportTemplateField(
         id: 'session-date',

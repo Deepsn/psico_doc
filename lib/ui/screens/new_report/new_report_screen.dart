@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import '../../../controllers/auth_controller.dart';
 import '../../../controllers/patients_controller.dart';
 import '../../../controllers/reports_controller.dart';
+import '../../../models/patient.dart';
 import '../../../models/patient_filter.dart';
 import '../../../models/report_template.dart';
+import '../../../nlp/export/patient_field_values.dart';
 import '../../breakpoints.dart';
 import '../../formatters.dart';
 import '../../widgets/pipeline_progress.dart';
@@ -101,9 +103,55 @@ class _NewReportScreenState extends State<NewReportScreen> {
         case ReportFieldType.multiChoice:
           final options = field.defaultOptions;
           if (options.isNotEmpty) _fieldValues[field.id] = options;
+        case ReportFieldType.patient:
+          break;
+      }
+    }
+    final patient = normalizePatientName(_patientController.text);
+    if (template.patientField case final field? when patient != null) {
+      _fillFromPatient(template, field, patient);
+    }
+  }
+
+  void _selectPatient(ReportTemplateField field, String? name) {
+    final template = _selectedTemplate;
+    if (template == null || name == null) return;
+    setState(() {
+      _fillFromPatient(template, field, name);
+      _formGeneration++;
+    });
+  }
+
+  void _fillFromPatient(
+    ReportTemplate template,
+    ReportTemplateField patientField,
+    String name,
+  ) {
+    _fieldValues[patientField.id] = name;
+    _patientController.text = name;
+    final values = patientFieldValues(
+      template,
+      patientName: name,
+      record: context.read<PatientsController>().patientNamed(name),
+      today: DateTime.now(),
+    );
+    for (final field in template.fields) {
+      final value = values[field.id];
+      if (value == null) continue;
+      if (_usesController(field)) {
+        _controllerFor(field).text = value;
+      } else if (value.isEmpty) {
+        _fieldValues.remove(field.id);
+      } else {
+        _fieldValues[field.id] = value;
       }
     }
   }
+
+  bool _usesController(ReportTemplateField field) =>
+      field.type == ReportFieldType.text ||
+      field.type == ReportFieldType.multiline ||
+      field.type == ReportFieldType.date;
 
   TextEditingController _controllerFor(ReportTemplateField field) {
     return _fieldControllers.putIfAbsent(field.id, TextEditingController.new);
@@ -132,22 +180,44 @@ class _NewReportScreenState extends State<NewReportScreen> {
   }
 
   String _valueFor(ReportTemplateField field) {
-    if (field.type == ReportFieldType.text ||
-        field.type == ReportFieldType.multiline ||
-        field.type == ReportFieldType.date) {
-      return _controllerFor(field).text;
-    }
+    if (_usesController(field)) return _controllerFor(field).text;
     final value = _fieldValues[field.id];
     return value is List<String> ? value.join(', ') : value?.toString() ?? '';
   }
 
-  Widget _buildTemplateField(ReportTemplateField field) {
+  Widget _buildTemplateField(
+    ReportTemplateField field, {
+    required List<String> patientNames,
+  }) {
     final decoration = InputDecoration(labelText: field.label);
     final validator = field.required
         ? (String? value) =>
               value == null || value.trim().isEmpty ? 'Campo obrigatório' : null
         : null;
     switch (field.type) {
+      case ReportFieldType.patient:
+        final selected = _fieldValues[field.id] as String?;
+        return DropdownButtonFormField<String>(
+          initialValue: patientNames.contains(selected) ? selected : null,
+          isExpanded: true,
+          validator: field.required
+              ? (value) => value == null ? 'Campo obrigatório' : null
+              : null,
+          decoration: decoration.copyWith(
+            prefixIcon: const Icon(Icons.person_outline),
+            helperText: patientNames.isEmpty
+                ? 'Cadastre pacientes na aba Pacientes para selecioná-los.'
+                : null,
+          ),
+          items: [
+            for (final name in patientNames)
+              DropdownMenuItem(
+                value: name,
+                child: Text(name, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: (name) => _selectPatient(field, name),
+        );
       case ReportFieldType.text:
         return TextFormField(
           controller: _controllerFor(field),
@@ -337,7 +407,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
               for (final field in _selectedTemplate!.fields)
                 KeyedSubtree(
                   key: ValueKey('$_formGeneration/${field.id}'),
-                  child: _buildTemplateField(field),
+                  child: _buildTemplateField(field, patientNames: patientNames),
                 )
             else
               TextField(
@@ -349,12 +419,13 @@ class _NewReportScreenState extends State<NewReportScreen> {
                   helperText: 'Evite incluir o nome do paciente no título.',
                 ),
               ),
-            _PatientField(
-              controller: _patientController,
-              focusNode: _patientFocusNode,
-              patients: patientNames,
-              enabled: currentStage == null,
-            ),
+            if (_selectedTemplate?.patientField == null)
+              _PatientField(
+                controller: _patientController,
+                focusNode: _patientFocusNode,
+                patients: patientNames,
+                enabled: currentStage == null,
+              ),
             TextField(
               controller: _textController,
               enabled: currentStage == null,

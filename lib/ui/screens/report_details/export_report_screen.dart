@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../controllers/gemma_model_controller.dart';
+import '../../../controllers/patients_controller.dart';
 import '../../../controllers/settings_controller.dart';
 import '../../../controllers/templates_controller.dart';
 import '../../../models/analyzed_report.dart';
 import '../../../models/report_document.dart';
 import '../../../models/report_template.dart';
 import '../../../nlp/export/language_model_field_mapper.dart';
+import '../../../nlp/export/patient_field_values.dart';
 import '../../../nlp/export/report_document_builder.dart';
 import '../../../nlp/export/report_field_mapper.dart';
 import '../../../services/report_document_writer.dart';
@@ -104,7 +106,11 @@ class _ExportReportScreenState extends State<ExportReportScreen> {
       _disposeFieldControllers();
       setState(() {
         _fillResult = result;
-        _values = {...result.values};
+        _values = {
+          ...result.values,
+          if (widget.report.patient case final patient?)
+            ..._patientValues(template, patient),
+        };
         _fillGeneration++;
       });
     } catch (error) {
@@ -114,6 +120,28 @@ class _ExportReportScreenState extends State<ExportReportScreen> {
     } finally {
       if (mounted) setState(() => _isFilling = false);
     }
+  }
+
+  TemplateFieldValues _patientValues(ReportTemplate template, String name) => {
+    for (final field in template.fields)
+      if (field.type == ReportFieldType.patient) field.id: name,
+    ...patientFieldValues(
+      template,
+      patientName: name,
+      record: context.read<PatientsController>().patientNamed(name),
+      today: DateTime.now(),
+    ),
+  };
+
+  void _selectPatient(ReportTemplate template, String name) {
+    final values = _patientValues(template, name);
+    setState(() {
+      for (final MapEntry(key: id, value: value) in values.entries) {
+        _values[id] = value;
+        _fieldControllers[id]?.text = value;
+      }
+      _fillGeneration++;
+    });
   }
 
   TextEditingController _controllerFor(ReportTemplateField field) {
@@ -281,14 +309,37 @@ class _ExportReportScreenState extends State<ExportReportScreen> {
       for (final field in template.fields)
         KeyedSubtree(
           key: ValueKey('${field.id}-$_fillGeneration'),
-          child: _buildField(field),
+          child: _buildField(template, field),
         ),
     ];
   }
 
-  Widget _buildField(ReportTemplateField field) {
+  Widget _buildField(ReportTemplate template, ReportTemplateField field) {
     final decoration = InputDecoration(labelText: field.label);
     switch (field.type) {
+      case ReportFieldType.patient:
+        final value = _values[field.id] ?? '';
+        final names = {
+          for (final patient in context.watch<PatientsController>().patients)
+            patient.name,
+          if (value.isNotEmpty) value,
+        }.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+        return DropdownButtonFormField<String>(
+          initialValue: value,
+          isExpanded: true,
+          decoration: decoration.copyWith(
+            prefixIcon: const Icon(Icons.person_outline),
+          ),
+          items: [
+            const DropdownMenuItem(value: '', child: Text('Não informado')),
+            for (final name in names)
+              DropdownMenuItem(
+                value: name,
+                child: Text(name, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: (name) => _selectPatient(template, name ?? ''),
+        );
       case ReportFieldType.text || ReportFieldType.date:
         return TextField(
           controller: _controllerFor(field),
